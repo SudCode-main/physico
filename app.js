@@ -1,24 +1,43 @@
-// TD de physico-chimie : sommaire, rappels de cours, exercices guidés pas à pas, et « Refaire seul » avec d'autres valeurs.
-// Progression dans localStorage : g = exercices guidés (par exercice et graine), auto = essais seuls.
+// TD guidés TS3A : physico-chimie et biogestion. Sommaire, rappels de cours, exercices guidés pas à pas,
+// « Refaire seul » avec d'autres valeurs, et la page des fonctions mères.
+// Progression : S[matière] = { g : guidés (par exercice et graine), auto : essais seuls }.
+// Ouvert dans Plongée (iframe), la progression va dans le profil de l'élève (window.parent.PLONGEE_TD) ; sinon localStorage.
 (() => {
 "use strict";
-const COURS = window.COURS, { liste: LISTE, construire, ABAQUE } = window.EXOS;
+const MAT = window.MATIERES;
+MAT.physico = { titre: "Physico-chimie de l'eau", sous: "Les 40 exercices du TD 2026 de W. Balmer.", cours: window.COURS, exos: window.EXOS,
+  source: "Sources : supports de W. Balmer (Notions fondamentales de chimie, Gestion des paramètres physico-chimiques, Gaz dissous) et TD physico-chimie de l'eau 2026. Les TD n'ont pas de corrigé officiel : corrections faites avec les formules du cours, les points hors supports sont marqués « à vérifier »." };
+const ORDRE = ["physico", "biogestion"];
 const app = document.getElementById("app"), tiroir = document.getElementById("tiroir");
 const CLE = "physico-ts3a";
-const S = JSON.parse(localStorage.getItem(CLE) || "{}");
-S.g ||= S.ex || {}; delete S.ex; S.auto ||= {};
-const sauver = () => localStorage.setItem(CLE, JSON.stringify(S));
-const coursDe = id => COURS.find(c => c.id === id);
+const hote = (() => { try { return window.parent !== window && window.parent.PLONGEE_TD || null; } catch { return null; } })();
+const S = hote ? hote.lire() : JSON.parse(localStorage.getItem(CLE) || "{}");
+if (S.g || S.ex) { S.physico = { g: S.g || S.ex, auto: S.auto || {} }; delete S.g; delete S.ex; delete S.auto; } // ancien format : physico seul
+ORDRE.forEach(k => { S[k] ||= {}; S[k].g ||= {}; S[k].auto ||= {}; });
+const elaguer = () => ORDRE.forEach(k => { // on ne garde que ce qui a été commencé
+  for (const [c, v] of Object.entries(S[k].g)) if (!v.i && !v.pas.length) delete S[k].g[c];
+  for (const [c, v] of Object.entries(S[k].auto)) if (!v.graine && !v.hist.length) delete S[k].auto[c];
+});
+const sauver = () => { elaguer(); S._maj = Date.now(); hote ? hote.ecrire(S) : localStorage.setItem(CLE, JSON.stringify(S)); };
+if (hote) document.documentElement.classList.add("dans-plongee");
+
+let m = "physico"; // matière affichée
+const X = () => MAT[m];
+const LISTE = () => X().exos.liste;
+const construire = (n, gr = 0) => X().exos.construire(n, gr);
+const coursDe = id => X().cours.find(c => c.id === id);
 const cle = (n, gr) => gr ? `${n}-${gr}` : String(n);
-const etat = (n, gr = 0) => (S.g[cle(n, gr)] ||= { i: 0, pas: [] }); // i : étape en cours ; pas[k] = { aide, rep }
-const auto = n => (S.auto[n] ||= { graine: 0, fait: true, hist: [] });
-const nbEtapes = {}; LISTE.forEach(({ n }) => nbEtapes[n] = construire(n).etapes.length);
-const guideFini = n => etat(n).i >= nbEtapes[n];
+const etat = (n, gr = 0) => (S[m].g[cle(n, gr)] ||= { i: 0, pas: [] }); // i : étape en cours ; pas[k] = { aide, rep }
+const auto = n => (S[m].auto[n] ||= { graine: 0, fait: true, hist: [] });
+const NB = {}; ORDRE.forEach(k => MAT[k].exos.liste.forEach(({ n }) => NB[`${k}:${n}`] = MAT[k].exos.construire(n).etapes.length));
+const nbEtapes = n => NB[`${m}:${n}`];
+const guideFini = n => etat(n).i >= nbEtapes(n);
 const guideSeul = n => guideFini(n) && etat(n).pas.every(p => !p.aide);
 const dernierSeul = n => auto(n).hist.at(-1);
 const reussiSeul = n => dernierSeul(n)?.ok === true;
 const aRefaire = n => (guideFini(n) || auto(n).hist.length) && !reussiSeul(n);
 const nouvelleGraine = () => 1 + Math.floor(Math.random() * 2e9);
+const base = () => `#/${m}`;
 let ui = {}; // état passager de l'écran affiché
 
 // ---------- nombres saisis ----------
@@ -32,67 +51,104 @@ function juste(x, et) {
 }
 function conseil(x, et) {
   const r = x / et.v;
-  if ([1000, 0.001, 100, 0.01, 1e6, 1e-6].some(k => Math.abs(r / k - 1) < 0.05)) return "Le chiffre est bon mais pas l'ordre de grandeur : vérifie les unités (mL ou L, mg ou g, m³ ou L).";
+  if ([1000, 0.001, 100, 0.01, 1e6, 1e-6, 3600, 1 / 3600, 24, 1 / 24].some(k => Math.abs(r / k - 1) < 0.05)) return "Le chiffre est bon mais pas l'unité : vérifie mL ou L, mg ou g, m³ ou L, heures ou secondes, jour ou heure.";
   if (Math.abs(r - 2) < 0.05 || Math.abs(r - 0.5) < 0.05) return "Tu es à un facteur 2 : vérifie les coefficients de la réaction ou un rayon pris pour un diamètre.";
   return "Ce n'est pas ça. Relis la question et l'unité demandée.";
 }
 const fmt = v => Number.isInteger(v) ? String(v) : String(+v.toPrecision(4)).replace(".", ",");
 
 // ---------- navigation ----------
-const vt = go => { if (!document.startViewTransition || document.hidden) return go(); document.startViewTransition(go).ready.catch(() => {}); };
+const vt = go => { // onglet en arrière-plan ou cadre : la transition peut rester en attente, on la saute au bout de 300 ms
+  if (!document.startViewTransition || document.hidden || hote) return go();
+  let fait = false; const t = document.startViewTransition(() => { fait = true; go(); });
+  t.ready.catch(() => {}); t.finished.catch(() => {}); setTimeout(() => { if (!fait) t.skipTransition(); }, 300);
+};
 function route() {
-  const [, page = "", a = "", b = ""] = location.hash.match(/^#\/?(\w*)\/?(\d*|[\w-]*)\/?(\d*)$/) || [];
-  const n = +a;
-  if (page === "exo" && nbEtapes[n]) return () => vExo(construire(n, +b || 0));
-  if (page === "seul" && nbEtapes[n]) return () => { preparerSeul(n); vSeul(n); };
-  if (page === "cours" && coursDe(a)) return () => vCours(coursDe(a));
-  return vAccueil;
+  let [page = "", a = "", b = "", c = ""] = location.hash.replace(/^#\/?/, "").split("/");
+  if (["exo", "seul", "cours"].includes(page)) [page, a, b, c] = ["physico", page, a, b]; // anciens liens
+  if (page === "fonctions") return vFonctions;
+  if (!MAT[page]) return vAccueil;
+  m = page;
+  const n = +b;
+  if (a === "exo" && nbEtapes(n)) return () => vExo(construire(n, +c || 0));
+  if (a === "seul" && nbEtapes(n)) return () => { preparerSeul(n); vSeul(n); };
+  if (a === "cours" && coursDe(b)) return () => vCours(coursDe(b));
+  return vMatiere;
 }
 function rendre() { const vue = route(); vt(() => { vue(); scrollTo(0, 0); }); }
 addEventListener("hashchange", () => { ui = {}; fermerTiroir(); rendre(); });
 
-// ---------- accueil ----------
-function ligneExo(n, titre, href, lib, cl, k) {
-  return `<a class="ligne press grow enter ${cl}" style="--i:${Math.min(k, 12)}" href="${href}"><span class="n">${n}</span><span>${titre}</span><span class="etat">${lib}</span></a>`;
+// ---------- accueil général ----------
+function bilan(k) {
+  const l = MAT[k].exos.liste, a = m; m = k;
+  const r = { total: l.length, seuls: l.filter(e => reussiSeul(e.n)).length, finis: l.filter(e => guideFini(e.n)).length };
+  m = a; return r;
 }
 function vAccueil() {
-  const finis = LISTE.filter(e => guideFini(e.n)).length, seuls = LISTE.filter(e => reussiSeul(e.n)).length;
-  const enCours = LISTE.find(e => etat(e.n).i > 0 && !guideFini(e.n));
-  const refaire = LISTE.filter(e => aRefaire(e.n));
-  const suivant = LISTE.find(e => !guideFini(e.n));
-  const prim = enCours ? [`#/exo/${enCours.n}`, `Reprendre l'exercice ${enCours.n} : ${enCours.titre}`]
-    : refaire.length ? [`#/seul/${refaire[0].n}`, `Refaire seul l'exercice ${refaire[0].n} : ${refaire[0].titre}`]
-    : suivant ? [`#/exo/${suivant.n}`, `Commencer l'exercice ${suivant.n} : ${suivant.titre}`] : null;
-  const themes = [...new Set(LISTE.map(e => e.theme))];
-  let k = 0;
   app.innerHTML = `<main>
     <header class="tete">
-      <h1 class="reveal">Physico-chimie de l'eau</h1>
-      <p class="muted enter" style="--i:1">Les 40 exercices du TD 2026. D'abord guidé, étape par étape, avec le cours à côté. Ensuite seul, avec d'autres valeurs, jusqu'à les réussir sans aide.</p>
-      <div class="barre enter" style="--i:2" role="progressbar" aria-label="Exercices réussis seuls" aria-valuenow="${seuls}" aria-valuemax="40"><i style="width:${seuls / 40 * 100}%"></i></div>
-      <p class="muted num enter" style="--i:2">${seuls} sur 40 réussis seul · ${finis} faits en guidé</p>
+      <h1 class="reveal">TD guidés TS3A</h1>
+      <p class="muted enter" style="--i:1">D'abord guidé, étape par étape, avec le cours à côté. Ensuite seul, avec d'autres valeurs, jusqu'à réussir sans aide.</p>
+    </header>
+    <h2 class="enter" style="--i:2">Matières</h2>
+    <div class="liste">${ORDRE.map((k, i) => { const b = bilan(k);
+      return `<a class="ligne matiere press grow enter" style="--i:${i + 3}" href="#/${k}"><span><b>${MAT[k].titre}</b><span class="barre"><i style="width:${b.seuls / b.total * 100}%"></i></span></span><span class="etat">${b.seuls} sur ${b.total} réussis seul · ${b.finis} faits en guidé</span></a>`; }).join("")}
+      <a class="ligne matiere press grow enter" style="--i:5" href="#/fonctions"><span><b>Fonctions</b><span class="muted petit">Les formules mères des deux matières : à quoi elles servent, leurs valeurs, quand les réutiliser.</span></span><span class="etat">${window.FONCTIONS.length} formules</span></a>
+    </div>
+  </main>`;
+}
+
+// ---------- accueil d'une matière ----------
+function ligneExo(e, href, lib, cl, k) {
+  return `<a class="ligne press grow enter ${cl}" style="--i:${Math.min(k, 12)}" href="${href}"><span class="n">${e.n}</span><span>${e.titre}${e.ref ? `<span class="ref">${e.ref}</span>` : ""}</span><span class="etat">${lib}</span></a>`;
+}
+function vMatiere() {
+  const L = LISTE(), tot = L.length, finis = L.filter(e => guideFini(e.n)).length, seuls = L.filter(e => reussiSeul(e.n)).length;
+  const enCours = L.find(e => etat(e.n).i > 0 && !guideFini(e.n));
+  const refaire = L.filter(e => aRefaire(e.n));
+  const suivant = L.find(e => !guideFini(e.n));
+  const prim = enCours ? [`${base()}/exo/${enCours.n}`, `Reprendre l'exercice ${enCours.n} : ${enCours.titre}`]
+    : refaire.length ? [`${base()}/seul/${refaire[0].n}`, `Refaire seul l'exercice ${refaire[0].n} : ${refaire[0].titre}`]
+    : suivant ? [`${base()}/exo/${suivant.n}`, `Commencer l'exercice ${suivant.n} : ${suivant.titre}`] : null;
+  const themes = [...new Set(L.map(e => e.theme))];
+  let k = 0;
+  app.innerHTML = `<main>
+    <a class="btn lien retour press grow" href="#/">Toutes les matières</a>
+    <header class="tete">
+      <h1 class="reveal">${X().titre}</h1>
+      <p class="muted enter" style="--i:1">${X().sous} D'abord guidé, ensuite seul avec d'autres valeurs.</p>
+      <div class="barre enter" style="--i:2" role="progressbar" aria-label="Exercices réussis seuls" aria-valuenow="${seuls}" aria-valuemax="${tot}"><i style="width:${seuls / tot * 100}%"></i></div>
+      <p class="muted num enter" style="--i:2">${seuls} sur ${tot} réussis seul · ${finis} faits en guidé</p>
     </header>
     ${prim ? `<a class="btn primaire reprendre press grow enter" style="--i:3" href="${prim[0]}">${prim[1]}</a>` : ""}
     ${refaire.length ? `<h2 class="enter" style="--i:4">À refaire seul</h2>
       <p class="muted">Faits avec aide ou pas encore réussis seul. Chaque essai revient avec de nouvelles valeurs.</p>
-      <div class="liste" style="margin-top:16px">${refaire.map(e => ligneExo(e.n, e.titre, `#/seul/${e.n}`, dernierSeul(e.n) ? "Raté au dernier essai" : "Jamais fait seul", "", k++)).join("")}</div>` : ""}
+      <div class="liste" style="margin-top:16px">${refaire.map(e => ligneExo(e, `${base()}/seul/${e.n}`, dernierSeul(e.n) ? "Raté au dernier essai" : "Jamais fait seul", "", k++)).join("")}</div>` : ""}
     <h2 class="enter" style="--i:5">Exercices guidés</h2>
-    ${themes.map(t => `<p class="theme">${t}</p><div class="liste">${LISTE.filter(e => e.theme === t).map(e => {
-      const s = etat(e.n), lib = reussiSeul(e.n) ? "Réussi seul" : guideFini(e.n) ? (guideSeul(e.n) ? "Guidé sans aide" : "Guidé terminé") : s.i ? `Étape ${s.i + 1} sur ${nbEtapes[e.n]}` : `${nbEtapes[e.n]} étape${nbEtapes[e.n] > 1 ? "s" : ""}`;
-      return ligneExo(e.n, e.titre, `#/exo/${e.n}`, lib, reussiSeul(e.n) ? "seul" : guideFini(e.n) ? "fini" : "", k++);
+    ${themes.map(t => `<p class="theme">${t}</p><div class="liste">${L.filter(e => e.theme === t).map(e => {
+      const s = etat(e.n), nb = nbEtapes(e.n), lib = reussiSeul(e.n) ? "Réussi seul" : guideFini(e.n) ? (guideSeul(e.n) ? "Guidé sans aide" : "Guidé terminé") : s.i ? `Étape ${s.i + 1} sur ${nb}` : `${nb} étape${nb > 1 ? "s" : ""}`;
+      return ligneExo(e, `${base()}/exo/${e.n}`, lib, reussiSeul(e.n) ? "seul" : guideFini(e.n) ? "fini" : "", k++);
     }).join("")}</div>`).join("")}
     <h2>Cours</h2>
-    <div class="liste cours-liste">${COURS.map((c, i) => `<a class="ligne press grow enter" style="--i:${i}" href="#/cours/${c.id}"><span>${c.titre}</span><span class="etat">${lies(c.id).length} exercices</span></a>`).join("")}</div>
-    <p class="source">Sources : supports de W. Balmer (Notions fondamentales de chimie, Gestion des paramètres physico-chimiques, Gaz dissous) et TD physico-chimie de l'eau 2026. Les TD n'ont pas de corrigé officiel : corrections faites avec les formules du cours, les points hors supports sont marqués « à vérifier ».</p>
+    <div class="liste cours-liste">${X().cours.map((c, i) => `<a class="ligne press grow enter" style="--i:${i}" href="${base()}/cours/${c.id}"><span>${c.titre}</span><span class="etat">${lies(c.id).length} exercices</span></a>`).join("")}</div>
+    <a class="btn lien press grow" style="margin-top:24px" href="#/fonctions">Toutes les fonctions mères</a>
+    <p class="source">${X().source}</p>
   </main>`;
 }
-const lies = id => LISTE.filter(e => construire(e.n).etapes.some(s => s.r === id));
+const lies = id => LISTE().filter(e => construire(e.n).etapes.some(s => s.r === id));
 
 // ---------- cours ----------
 function tableAbaque() {
+  const A = window.EXOS.ABAQUE;
   return `<p class="note">Salinité (‰) selon la température (lignes, °C) et la densité (colonnes, kg/m³). Extrait de l'abaque de l'annexe 2 du cours.</p><div class="tableau"><table>
-    <tr><th>°C</th>${ABAQUE.cols.map(c => `<th>${c}</th>`).join("")}</tr>
-    ${Object.entries(ABAQUE.rows).map(([T, r]) => `<tr><th>${T}</th>${r.map(v => `<td>${fmt(v)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+    <tr><th>°C</th>${A.cols.map(c => `<th>${c}</th>`).join("")}</tr>
+    ${Object.entries(A.rows).map(([T, r]) => `<tr><th>${T}</th>${r.map(v => `<td>${fmt(v)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+}
+function tableRation() {
+  const R = MAT.biogestion.RATION;
+  return `<div class="tableau"><table>
+    <tr><th>Pmi</th><th>Granulé</th><th>Prot.</th>${R.temps.map(t => `<th>${t} °C</th>`).join("")}</tr>
+    ${R.lignes.map(l => `<tr><th>${l[0]}</th><td>${l[3]}</td><td>${l[4]} %</td>${l[5].map(v => `<td>${fmt(v)}</td>`).join("")}</tr>`).join("")}</table></div>`;
 }
 function htmlCours(c, dansTiroir) {
   return `<h1 class="reveal">${c.titre}</h1>
@@ -100,19 +156,39 @@ function htmlCours(c, dansTiroir) {
       <h3>${b.titre}</h3>${b.texte}
       ${b.formules.length ? `<div class="formules">${b.formules.map(f => `<div class="formule">${f}</div>`).join("")}</div>` : ""}
       ${b.note ? `<p class="note">${b.note}</p>` : ""}
-      ${c.id === "sel" && i === 0 ? tableAbaque() : ""}
+      ${m === "physico" && c.id === "sel" && i === 0 ? tableAbaque() : ""}${b.table === "ration" ? tableRation() : ""}
     </section>`).join("")}
     <p class="source">Source : ${c.src.join(" ; ")}.</p>
-    ${dansTiroir ? "" : `<h2>Exercices qui l'utilisent</h2><div class="liste">${lies(c.id).map((e, i) => ligneExo(e.n, e.titre, `#/exo/${e.n}`, reussiSeul(e.n) ? "Réussi seul" : guideFini(e.n) ? "Guidé terminé" : "", "", i)).join("")}</div>`}`;
+    ${dansTiroir ? "" : `<h2>Exercices qui l'utilisent</h2><div class="liste">${lies(c.id).map((e, i) => ligneExo(e, `${base()}/exo/${e.n}`, reussiSeul(e.n) ? "Réussi seul" : guideFini(e.n) ? "Guidé terminé" : "", "", i)).join("")}</div>`}`;
 }
-function vCours(c) { app.innerHTML = `<main><a class="btn lien retour press grow" href="#/">Sommaire</a>${htmlCours(c, false)}</main>`; }
-function ouvrirTiroir(id) {
+function vCours(c) { app.innerHTML = `<main><a class="btn lien retour press grow" href="${base()}">${X().titre}</a>${htmlCours(c, false)}</main>`; }
+function ouvrirTiroir(id, mat = m) {
+  const a = m; m = mat;
   tiroir.innerHTML = `<div class="backdrop" data-a="fermer"></div><aside class="panneau sheet" role="dialog" aria-modal="true" aria-label="Rappel de cours">
     <button class="btn fermer press grow" data-a="fermer">Fermer</button>${htmlCours(coursDe(id), true)}</aside>`;
+  m = a;
   tiroir.querySelector(".fermer").focus();
 }
 function fermerTiroir() { tiroir.innerHTML = ""; }
 addEventListener("keydown", e => { if (e.key === "Escape") fermerTiroir(); });
+
+// ---------- fonctions mères ----------
+function vFonctions() {
+  let k = 0;
+  app.innerHTML = `<main>
+    <a class="btn lien retour press grow" href="#/">Toutes les matières</a>
+    <h1 class="reveal">Fonctions</h1>
+    <p class="muted enter" style="--i:1">Les formules qui reviennent dans les exercices. Pour chacune : à quoi elle sert, ses unités et valeurs, et quand la ressortir.</p>
+    <div class="aides enter" style="--i:2">${ORDRE.map(o => `<a class="btn press grow" href="#fx-${o}" data-a="ancre">${MAT[o].titre}</a>`).join("")}</div>
+    ${ORDRE.map(o => `<h2 id="fx-${o}">${MAT[o].titre}</h2>
+      <div class="fonctions">${window.FONCTIONS.filter(x => x.m === o).map(x => `<section class="fonction enter" style="--i:${Math.min(k++, 12)}">
+        <h3>${x.nom}</h3>
+        <div class="formule">${x.f}</div>
+        <dl><dt>Sert à</dt><dd>${x.sert}</dd><dt>Valeurs</dt><dd>${x.val}</dd><dt>Quand</dt><dd>${x.quand}</dd></dl>
+        <button class="btn lien press grow" data-a="rappel" data-r="${x.r}" data-m="${o}">Rappel : ${MAT[o].cours.find(c => c.id === x.r).titre}</button>
+      </section>`).join("")}</div>`).join("")}
+  </main>`;
+}
 
 // ---------- exercice guidé ----------
 let courant = null; // exercice affiché (construit avec sa graine)
@@ -123,11 +199,11 @@ function vExo(e) {
       <p class="rang">Étape ${k + 1} sur ${n}${s.pas[k]?.aide ? "" : ` · <span class="badge-seul">trouvé seul</span>`}</p>
       <p class="q">${et.q}</p>${et.t === "num" && s.pas[k]?.rep ? `<p class="num">Ta réponse : ${s.pas[k].rep} ${et.u}</p>` : ""}
       <div class="correction">${et.cor}</div></div>`).join("");
-  const suivant = LISTE.find(x => x.n > e.n);
+  const suivant = LISTE().find(x => x.n > e.n);
   const fini = s.i >= n, sansAide = fini && s.pas.every(p => !p.aide);
   app.innerHTML = `<main>
-    <a class="btn lien retour press grow" href="#/">Sommaire</a>
-    <p class="fil">Exercice ${e.n} · ${e.theme} · ${e.graine ? "guidé avec les valeurs de ton essai seul" : "guidé"}</p>
+    <a class="btn lien retour press grow" href="${base()}">${X().titre}</a>
+    <p class="fil">Exercice ${e.n}${e.ref ? ` · ${e.ref}` : ""} · ${e.theme} · ${e.graine ? "guidé avec les valeurs de ton essai seul" : "guidé"}</p>
     <h1 class="reveal">${e.titre}</h1>
     <div class="enonce enter" style="--i:1">${e.enonce}${e.note ? `<p class="note">${e.note}</p>` : ""}</div>
     <div class="etapes">${passees}${fini ? "" : etapeCourante(e, s.i)}</div>
@@ -136,8 +212,8 @@ function vExo(e) {
       <p class="muted">${sansAide ? "Toutes les étapes trouvées sans aide." : `${s.pas.filter(p => !p.aide).length} étape(s) sur ${n} trouvées sans aide.`}</p>
       <div class="retenir"><h3>À retenir</h3><p>${e.retenir}</p></div>
       <p class="muted">Pour l'avoir compris, refais-le seul avec d'autres valeurs : les étapes ne sont plus affichées.</p>
-      <a class="btn primaire press grow" href="#/seul/${e.n}" data-a="nouveau-seul">Refaire seul avec d'autres valeurs</a>
-      ${suivant ? `<a class="btn press grow" href="#/exo/${suivant.n}">Exercice ${suivant.n} : ${suivant.titre}</a>` : `<a class="btn press grow" href="#/">Retour au sommaire</a>`}
+      <a class="btn primaire press grow" href="${base()}/seul/${e.n}" data-a="nouveau-seul">Refaire seul avec d'autres valeurs</a>
+      ${suivant ? `<a class="btn press grow" href="${base()}/exo/${suivant.n}">Exercice ${suivant.n} : ${suivant.titre}</a>` : `<a class="btn press grow" href="${base()}">Retour au sommaire</a>`}
       <button class="btn lien press grow" data-a="refaire">Refaire ce guidage</button>
     </div>` : ""}
   </main>`;
@@ -182,10 +258,10 @@ function vSeul(n) {
   const qs = e.etapes.map((et, i) => [et, i]).filter(([et]) => et.fin);
   const ok = ui.res && qs.every(([et, i]) => et.t === "txt" || ui.res[i]);
   const montre = ui.montre || ok;
-  const suiv = LISTE.find(x => x.n > n && aRefaire(x.n)) || LISTE.find(x => x.n > n);
+  const suiv = LISTE().find(x => x.n > n && aRefaire(x.n)) || LISTE().find(x => x.n > n);
   app.innerHTML = `<main>
-    <a class="btn lien retour press grow" href="#/">Sommaire</a>
-    <p class="fil">Exercice ${n} · ${e.theme} · seul, avec de nouvelles valeurs</p>
+    <a class="btn lien retour press grow" href="${base()}">${X().titre}</a>
+    <p class="fil">Exercice ${n}${e.ref ? ` · ${e.ref}` : ""} · ${e.theme} · seul, avec de nouvelles valeurs</p>
     <h1 class="reveal">${e.titre}</h1>
     <div class="enonce enter" style="--i:1">${e.enonce}</div>
     <p class="note">Ici, pas d'étapes : à toi de trouver la démarche. Le cours reste ouvert si besoin.</p>
@@ -204,7 +280,7 @@ function vSeul(n) {
     }).join("")}
     ${montre ? "" : `<div class="saisie"><button class="btn primaire press grow" style="flex:1">Vérifier mes réponses</button></div>
       <div class="aides">
-        ${ui.res ? `<a class="btn press grow" href="#/exo/${n}/${a.graine}" data-a="abandon">Revoir la démarche guidée avec ces valeurs</a>` : ""}
+        ${ui.res ? `<a class="btn press grow" href="${base()}/exo/${n}/${a.graine}" data-a="abandon">Revoir la démarche guidée avec ces valeurs</a>` : ""}
         ${[...new Set(e.etapes.map(et => et.r))].map(r => `<button type="button" class="btn press grow" data-a="rappel" data-r="${r}">Rappel : ${coursDe(r).titre}</button>`).join("")}
         <button type="button" class="btn lien press grow" data-a="montrer">Voir les réponses</button>
       </div>`}
@@ -213,8 +289,8 @@ function vSeul(n) {
       <h2>${ok ? "Réussi seul" : "Réponses affichées"}</h2>
       <p class="muted">${ok ? "Toutes les réponses sont justes, sans aide." : "L'exercice reste dans « À refaire seul ». Relis la démarche guidée puis retente avec d'autres valeurs."}</p>
       <div class="retenir"><h3>À retenir</h3><p>${e.retenir}</p></div>
-      ${ok && suiv ? `<a class="btn primaire press grow" href="#/${aRefaire(suiv.n) ? "seul" : "exo"}/${suiv.n}">Exercice ${suiv.n} : ${suiv.titre}</a>` : ""}
-      ${ok ? "" : `<a class="btn primaire press grow" href="#/exo/${n}/${a.graine}">Voir la démarche guidée avec ces valeurs</a>`}
+      ${ok && suiv ? `<a class="btn primaire press grow" href="${base()}/${aRefaire(suiv.n) ? "seul" : "exo"}/${suiv.n}">Exercice ${suiv.n} : ${suiv.titre}</a>` : ""}
+      ${ok ? "" : `<a class="btn primaire press grow" href="${base()}/exo/${n}/${a.graine}">Voir la démarche guidée avec ces valeurs</a>`}
       <button class="btn press grow" data-a="autres">Recommencer avec d'autres valeurs</button>
     </div>` : ""}
   </main>`;
@@ -254,7 +330,8 @@ function verifierSeul(e, form) {
 app.addEventListener("click", ev => {
   const b = ev.target.closest("[data-a]"); if (!b) return;
   const a = b.dataset.a, e = courant;
-  if (a === "rappel") return ouvrirTiroir(b.dataset.r);
+  if (a === "rappel") return ouvrirTiroir(b.dataset.r, b.dataset.m || m);
+  if (a === "ancre") { ev.preventDefault(); return document.querySelector(b.getAttribute("href"))?.scrollIntoView({ behavior: "smooth" }); }
   if (!e) return;
   if (a === "montrer") { noterSeul(e.n, false); ui.montre = true; return vSeul(e.n); }
   if (a === "abandon") return noterSeul(e.n, false);
@@ -271,7 +348,7 @@ app.addEventListener("click", ev => {
     if (s.i >= e.etapes.length) return rendre();
     return vt(() => { vExo(e); document.getElementById("courante")?.scrollIntoView({ block: "center" }); });
   }
-  if (a === "refaire") { S.g[cle(e.n, e.graine)] = { i: 0, pas: [] }; sauver(); ui = {}; return rendre(); }
+  if (a === "refaire") { S[m].g[cle(e.n, e.graine)] = { i: 0, pas: [] }; sauver(); ui = {}; return rendre(); }
 });
 app.addEventListener("change", ev => { // choix radio : surligner l'option cochée
   if (ev.target.type !== "radio") return;
