@@ -92,3 +92,18 @@ sub, sup { font-size: .72em; }
   .saisie .btn.primaire { width: 100%; }
   .panneau { border-radius: 0; }
 }
+
+/* refaire seul, à retenir, abaque */
+.retenir { margin-top: 24px; padding: 16px; background: var(--fond); border-radius: var(--rayon); }
+.bravo .btn + .btn { margin-top: 8px; }
+.champ.juste { outline: 2px solid var(--contre); }
+.champ.faux { outline: 2px solid var(--ko); }
+.option { cursor: pointer; }
+.option input { position: absolute; opacity: 0; pointer-events: none; }
+.option.choisie { background: var(--surface2); outline: 2px solid var(--accent); }
+.tableau { margin-top: 16px; overflow-x: auto; }
+.tableau table { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .9rem; min-width: 100%; }
+.tableau caption { text-align: left; color: var(--texte2); margin-bottom: 8px; }
+.tableau th, .tableau td { padding: 8px; text-align: right; }
+.tableau th { color: var(--texte2); font-weight: 700; }
+.tableau tr:nth-child(even) td { background: var(--surface); }
