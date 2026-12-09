@@ -1,0 +1,94 @@
+/* Graphite & safran */
+:root {
+  --fond: #0E0E0D; --surface: #191917; --surface2: #222220; --texte: #F1EFEA; --texte2: #9A978F;
+  --accent: #F5A524; --contre: #6E7BFF; --rayon: 10px;
+  --ko: #E5484D;
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--fond); color: var(--texte); font: 400 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { min-height: 100vh; }
+main { max-width: 760px; margin: 0 auto; padding: 48px 24px 120px; }
+h1 { font-size: 2.5rem; line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; }
+h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.03em; margin: 56px 0 16px; }
+h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+p + p { margin-top: 8px; }
+.muted { color: var(--texte2); }
+.num, input, .formule { font-variant-numeric: tabular-nums; }
+a { color: inherit; }
+sub, sup { font-size: .72em; }
+
+/* boutons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px;
+  border: 0; border-radius: var(--rayon); background: var(--surface2); color: var(--texte); font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; }
+.btn.primaire { background: var(--accent); color: var(--fond); }
+.btn.lien { background: none; padding: 0 8px; color: var(--texte2); font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn:focus-visible, input:focus-visible, .ligne:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* accueil */
+.tete { display: flex; flex-direction: column; gap: 16px; }
+.barre { height: 6px; background: var(--surface2); border-radius: var(--rayon); overflow: hidden; }
+.barre > i { display: block; height: 100%; background: var(--accent); border-radius: var(--rayon); transition: width .6s var(--out); }
+.reprendre { margin-top: 24px; width: 100%; min-height: 64px; font-size: 1.1rem; }
+.liste { display: flex; flex-direction: column; gap: 4px; }
+.ligne { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 16px; padding: 16px; border-radius: var(--rayon);
+  text-decoration: none; background: var(--surface); }
+.ligne .n { color: var(--texte2); font-variant-numeric: tabular-nums; }
+.ligne .etat { color: var(--texte2); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.ligne.fini .etat { color: var(--accent); }
+.ligne.seul .etat { color: var(--contre); }
+.theme { color: var(--texte2); font-size: .95rem; margin: 32px 0 8px; }
+.cours-liste .ligne { grid-template-columns: 1fr auto; }
+
+/* exercice */
+.retour { margin-bottom: 32px; padding-left: 0; }
+.fil { color: var(--texte2); margin-bottom: 8px; }
+.enonce { margin-top: 24px; padding: 24px; background: var(--surface); border-radius: var(--rayon); }
+.note { margin-top: 16px; color: var(--texte2); font-size: .92rem; }
+.etapes { margin-top: 40px; display: flex; flex-direction: column; gap: 16px; }
+.etape { padding: 24px; background: var(--surface); border-radius: var(--rayon); }
+.etape.passee { background: none; padding: 8px 24px; }
+.etape .rang { color: var(--texte2); font-size: .9rem; margin-bottom: 4px; }
+.etape.passee .q { color: var(--texte2); }
+.saisie { display: flex; gap: 8px; margin-top: 16px; align-items: stretch; flex-wrap: wrap; }
+.champ { flex: 1 1 200px; display: flex; align-items: center; background: var(--fond); border-radius: var(--rayon); padding-right: 16px; }
+.champ input { flex: 1; min-width: 0; min-height: 56px; padding: 0 16px; background: none; border: 0; color: var(--texte); font: inherit; font-size: 1.2rem; }
+.champ .u { color: var(--texte2); white-space: nowrap; }
+.saisie .btn.primaire { flex: 0 0 auto; min-width: 140px; }
+.aides { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.retour-msg { margin-top: 16px; }
+.retour-msg.mauvais { color: var(--ko); }
+.indice { margin-top: 16px; color: var(--texte2); }
+.correction { margin-top: 16px; padding: 16px; background: var(--fond); border-radius: var(--rayon); }
+.etape.passee .correction { background: var(--surface); }
+.correction b { color: var(--accent); font-weight: 700; }
+.choix { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.choix .btn { justify-content: flex-start; background: var(--fond); }
+.bravo { margin-top: 40px; padding: 32px 24px; background: var(--surface); border-radius: var(--rayon); }
+.bravo h2 { margin: 0 0 8px; }
+.bravo .btn { margin-top: 24px; width: 100%; }
+.badge-seul { color: var(--contre); }
+
+/* cours */
+.bloc { margin-top: 40px; }
+.formules { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.formule { padding: 16px; background: var(--surface); border-radius: var(--rayon); font-size: 1.05rem; }
+.bloc .note { margin-top: 8px; }
+.source { margin-top: 56px; color: var(--texte2); font-size: .9rem; }
+
+/* tiroir de rappel */
+.backdrop { z-index: 10; }
+.panneau { position: fixed; z-index: 11; right: 0; top: 0; bottom: 0; width: min(560px, 100%); overflow: auto; background: var(--fond);
+  padding: 32px 24px 64px; border-radius: var(--rayon) 0 0 var(--rayon); }
+.panneau h1 { font-size: 1.8rem; }
+.panneau .fermer { position: sticky; top: 0; float: right; }
+
+@media (max-width: 600px) {
+  main { padding: 32px 16px 96px; }
+  h1 { font-size: 2rem; }
+  .ligne { grid-template-columns: 32px 1fr; }
+  .ligne .etat { grid-column: 2; }
+  .enonce, .etape { padding: 16px; }
+  .saisie .btn.primaire { width: 100%; }
+  .panneau { border-radius: 0; }
+}
