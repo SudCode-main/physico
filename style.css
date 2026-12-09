@@ -128,3 +128,9 @@ sub, sup { font-size: .72em; }
   .fonction dl { grid-template-columns: 1fr; gap: 0; }
   .fonction dd { margin: 0 0 8px; }
 }
+.faible dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin-top: 16px; }
+.faible dt { color: var(--texte2); }
+.faible dd { margin: 0; }
+details > summary { list-style: none; cursor: pointer; margin-top: 16px; }
+details > summary::-webkit-details-marker { display: none; }
+.retour-msg.ok { color: var(--contre); }

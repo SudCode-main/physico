@@ -1,6 +1,6 @@
 // TD guidés TS3A : physico-chimie et biogestion. Sommaire, rappels de cours, exercices guidés pas à pas,
 // « Refaire seul » avec d'autres valeurs, et la page des fonctions mères.
-// Progression : S[matière] = { g : guidés (par exercice et graine), auto : essais seuls }.
+// Progression : S[matière] = { g : guidés (par exercice et graine), auto : essais seuls, f : points faibles (étapes ratées) }.
 // Ouvert dans Plongée (iframe), la progression va dans le profil de l'élève (window.parent.PLONGEE_TD) ; sinon localStorage.
 (() => {
 "use strict";
@@ -13,7 +13,7 @@ const CLE = "physico-ts3a";
 const hote = (() => { try { return window.parent !== window && window.parent.PLONGEE_TD || null; } catch { return null; } })();
 const S = hote ? hote.lire() : JSON.parse(localStorage.getItem(CLE) || "{}");
 if (S.g || S.ex) { S.physico = { g: S.g || S.ex, auto: S.auto || {} }; delete S.g; delete S.ex; delete S.auto; } // ancien format : physico seul
-ORDRE.forEach(k => { S[k] ||= {}; S[k].g ||= {}; S[k].auto ||= {}; });
+ORDRE.forEach(k => { S[k] ||= {}; S[k].g ||= {}; S[k].auto ||= {}; S[k].f ||= {}; });
 const elaguer = () => ORDRE.forEach(k => { // on ne garde que ce qui a été commencé
   for (const [c, v] of Object.entries(S[k].g)) if (!v.i && !v.pas.length) delete S[k].g[c];
   for (const [c, v] of Object.entries(S[k].auto)) if (!v.graine && !v.hist.length) delete S[k].auto[c];
@@ -38,6 +38,13 @@ const reussiSeul = n => dernierSeul(n)?.ok === true;
 const aRefaire = n => (guideFini(n) || auto(n).hist.length) && !reussiSeul(n);
 const nouvelleGraine = () => 1 + Math.floor(Math.random() * 2e9);
 const base = () => `#/${m}`;
+const jour = () => new Date().toISOString().slice(0, 10);
+const faibles = (k = m) => Object.values(S[k].f).sort((a, b) => b.fois - a.fois || (a.d < b.d ? 1 : -1));
+function noterFaible(e, k, rep, msg) { // une étape ratée : on garde la dernière erreur et le nombre de fois
+  const c = `${e.n}:${k}`, x = (S[m].f[c] ||= { n: e.n, k, fois: 0 });
+  Object.assign(x, { g: e.graine, rep, msg, d: jour() }); x.fois++; sauver();
+}
+const oterFaible = (n, k) => { if (S[m].f[`${n}:${k}`]) { delete S[m].f[`${n}:${k}`]; sauver(); } };
 let ui = {}; // état passager de l'écran affiché
 
 // ---------- nombres saisis ----------
@@ -49,9 +56,14 @@ function lireNombre(s) {
 function juste(x, et) {
   return [et.v, ...et.alt].some(v => et.tol === 0 ? Math.abs(x - v) < 1e-9 + Math.abs(v) * 1e-9 : Math.abs(x - v) <= Math.abs(v) * et.tol + 1e-12);
 }
-function conseil(x, et) {
+function conseil(x, et, e) {
+  const autre = e?.etapes.find(o => o !== et && o.t === "num" && juste(x, o)); // réponse = résultat d'une autre étape
+  if (autre) return `C'est le résultat de l'étape « ${autre.q} ». Il faut encore aller jusqu'à ce qui est demandé ici.`;
   const r = x / et.v;
-  if ([1000, 0.001, 100, 0.01, 1e6, 1e-6, 3600, 1 / 3600, 24, 1 / 24].some(k => Math.abs(r / k - 1) < 0.05)) return "Le chiffre est bon mais pas l'unité : vérifie mL ou L, mg ou g, m³ ou L, heures ou secondes, jour ou heure.";
+  if (Math.abs(r + 1) < 0.02) return "Bonne valeur mais mauvais signe : vérifie le sens de la soustraction.";
+  if (Math.abs(x * et.v - 1) < 0.02) return "Tu as donné l'inverse : le numérateur et le dénominateur sont permutés.";
+  const p = Math.log10(Math.abs(r)); if (r > 0 && Math.abs(p - Math.round(p)) < 0.02 && Math.round(p)) return `Les chiffres sont bons mais ta réponse est ${(10 ** Math.abs(Math.round(p))).toLocaleString("fr")} fois trop ${r < 1 ? "petite" : "grande"} : il manque une conversion d'unité (mL ou L, mg ou g, m³ ou L, % ou fraction).`;
+  if ([3600, 1 / 3600, 24, 1 / 24, 60, 1 / 60].some(k => Math.abs(r / k - 1) < 0.05)) return "Les chiffres sont bons mais pas l'unité de temps : heures, minutes, secondes ou jours.";
   if (Math.abs(r - 2) < 0.05 || Math.abs(r - 0.5) < 0.05) return "Tu es à un facteur 2 : vérifie les coefficients de la réaction ou un rayon pris pour un diamètre.";
   return "Ce n'est pas ça. Relis la question et l'unité demandée.";
 }
@@ -73,6 +85,8 @@ function route() {
   if (a === "exo" && nbEtapes(n)) return () => vExo(construire(n, +c || 0));
   if (a === "seul" && nbEtapes(n)) return () => { preparerSeul(n); vSeul(n); };
   if (a === "cours" && coursDe(b)) return () => vCours(coursDe(b));
+  if (a === "faibles") return vFaibles;
+  if (a === "faible" && S[m].f[`${b}:${c}`]) return () => { const x = S[m].f[`${b}:${c}`]; if (x.vu) { x.eg = 0; delete x.vu; } vFaible(x); }; // revenu : nouvelles valeurs
   return vMatiere;
 }
 function rendre() { const vue = route(); vt(() => { vue(); scrollTo(0, 0); }); }
@@ -92,7 +106,7 @@ function vAccueil() {
     </header>
     <h2 class="enter" style="--i:2">Matières</h2>
     <div class="liste">${ORDRE.map((k, i) => { const b = bilan(k);
-      return `<a class="ligne matiere press grow enter" style="--i:${i + 3}" href="#/${k}"><span><b>${MAT[k].titre}</b><span class="barre"><i style="width:${b.seuls / b.total * 100}%"></i></span></span><span class="etat">${b.seuls} sur ${b.total} réussis seul · ${b.finis} faits en guidé</span></a>`; }).join("")}
+      return `<a class="ligne matiere press grow enter" style="--i:${i + 3}" href="#/${k}"><span><b>${MAT[k].titre}</b><span class="barre"><i style="width:${b.seuls / b.total * 100}%"></i></span></span><span class="etat">${b.seuls} sur ${b.total} réussis seul · ${b.finis} faits en guidé${faibles(k).length ? ` · ${faibles(k).length} points faibles` : ""}</span></a>`; }).join("")}
       <a class="ligne matiere press grow enter" style="--i:5" href="#/fonctions"><span><b>Fonctions</b><span class="muted petit">Les formules mères des deux matières : à quoi elles servent, leurs valeurs, quand les réutiliser.</span></span><span class="etat">${window.FONCTIONS.length} formules</span></a>
     </div>
   </main>`;
@@ -121,6 +135,7 @@ function vMatiere() {
       <p class="muted num enter" style="--i:2">${seuls} sur ${tot} réussis seul · ${finis} faits en guidé</p>
     </header>
     ${prim ? `<a class="btn primaire reprendre press grow enter" style="--i:3" href="${prim[0]}">${prim[1]}</a>` : ""}
+    ${faibles().length ? `<a class="ligne matiere press grow enter" style="--i:3;margin-top:16px" href="${base()}/faibles"><span><b>Vos points faibles</b><span class="muted petit">Les étapes ratées, avec ta réponse, la bonne et la raison de l'erreur. À retravailler avec d'autres valeurs.</span></span><span class="etat">${faibles().length} étape${faibles().length > 1 ? "s" : ""}</span></a>` : ""}
     ${refaire.length ? `<h2 class="enter" style="--i:4">À refaire seul</h2>
       <p class="muted">Faits avec aide ou pas encore réussis seul. Chaque essai revient avec de nouvelles valeurs.</p>
       <div class="liste" style="margin-top:16px">${refaire.map(e => ligneExo(e, `${base()}/seul/${e.n}`, dernierSeul(e.n) ? "Raté au dernier essai" : "Jamais fait seul", "", k++)).join("")}</div>` : ""}
@@ -188,6 +203,74 @@ function vFonctions() {
         <button class="btn lien press grow" data-a="rappel" data-r="${x.r}" data-m="${o}">Rappel : ${MAT[o].cours.find(c => c.id === x.r).titre}</button>
       </section>`).join("")}</div>`).join("")}
   </main>`;
+}
+
+// ---------- points faibles ----------
+function vFaibles() {
+  const L = faibles();
+  app.innerHTML = `<main>
+    <a class="btn lien retour press grow" href="${base()}">${X().titre}</a>
+    <h1 class="reveal">Vos points faibles</h1>
+    <p class="muted enter" style="--i:1">Les étapes ratées ou corrigées sans les avoir trouvées. Lis ton erreur et sa raison, relis la correction, puis refais l'étape avec d'autres valeurs : réussie sans aide, elle quitte la liste.</p>
+    ${L.length ? `<a class="btn primaire reprendre press grow enter" style="--i:2" href="${base()}/faible/${L[0].n}/${L[0].k}">Retravailler la plus ratée</a>` : `<p class="enter" style="--i:2">Aucun point faible pour l'instant.</p>`}
+    <div class="etapes">${L.map((x, i) => {
+      const e = construire(x.n, x.g), et = e?.etapes[x.k]; if (!et) return "";
+      const attendu = et.t === "num" ? `${fmt(et.v)} ${et.u}` : et.t === "choix" ? et.opts[et.bon] : "";
+      return `<section class="etape faible enter" style="--i:${Math.min(i + 3, 12)}">
+        <p class="rang">Exercice ${x.n} · ${e.titre} · étape ${x.k + 1} · ratée ${x.fois} fois · ${x.d.split("-").reverse().join("/")}</p>
+        <p class="q"><b>${et.q}</b></p>
+        <dl><dt>Ta réponse</dt><dd>${x.rep ? `${x.rep} ${et.t === "num" ? et.u : ""}` : "aucune, correction affichée"}</dd>
+          ${attendu ? `<dt>Attendu</dt><dd class="num">${attendu}</dd>` : ""}
+          <dt>Pourquoi</dt><dd>${x.msg}</dd></dl>
+        <details><summary class="btn lien press">Voir la correction</summary><div class="correction">${et.cor}</div></details>
+        <div class="aides"><a class="btn press grow" href="${base()}/faible/${x.n}/${x.k}">Refaire cette étape avec d'autres valeurs</a>
+          <button class="btn press grow" data-a="rappel" data-r="${et.r}">Rappel : ${coursDe(et.r).titre}</button></div>
+      </section>`; }).join("")}</div>
+  </main>`;
+}
+let fx = null; // point faible retravaillé
+function vFaible(x) {
+  if (!x.eg) { x.eg = nouvelleGraine(); sauver(); }
+  const e = construire(x.n, x.eg), et = e.etapes[x.k]; courant = e; fx = x;
+  if (!et) { oterFaible(x.n, x.k); return vFaibles(); }
+  ui.prec ??= x.msg; // l'erreur d'avant, gardée pendant les essais
+  const avant = e.etapes.slice(0, x.k), c = coursDe(et.r), suiv = faibles().find(y => y !== x);
+  app.innerHTML = `<main>
+    <a class="btn lien retour press grow" href="${base()}/faibles">Vos points faibles</a>
+    <p class="fil">Exercice ${e.n}${e.ref ? ` · ${e.ref}` : ""} · étape ${x.k + 1} sur ${e.etapes.length} · avec d'autres valeurs</p>
+    <h1 class="reveal">${e.titre}</h1>
+    <div class="enonce enter" style="--i:1">${e.enonce}</div>
+    <div class="etapes">
+      ${avant.length ? `<details class="etape passee"><summary class="btn lien press">Les ${avant.length} étapes d'avant, corrigées</summary>${avant.map(a => `<p class="q">${a.q}</p><div class="correction">${a.cor}</div>`).join("")}</details>` : ""}
+      <div class="etape enter" style="--i:2" id="courante">
+        <p class="rang">Ratée la dernière fois : ${ui.prec}</p>
+        <p class="q"><b>${et.q}</b></p>
+        ${ui.cor ? "" : et.t === "num" ? `<form class="saisie" data-f="faible"><label class="champ" for="rep"><input id="rep" inputmode="decimal" autocomplete="off" placeholder="Ta réponse" value="${ui.val || ""}" aria-label="${et.q}"><span class="u">${et.u}</span></label>
+          <button class="btn primaire press grow">Vérifier</button></form>`
+        : et.t === "choix" ? `<div class="choix">${et.opts.map((o, i) => `<button class="btn press grow" data-a="fchoix" data-i="${i}">${o}</button>`).join("")}</div>`
+        : `<p class="indice">Réponds sur ta feuille, puis compare.</p>`}
+        ${ui.msg ? `<p class="retour-msg ${ui.bon ? "ok" : "mauvais ko"}" role="status">${ui.msg}</p>` : ""}
+        ${ui.ind && et.ind ? `<p class="indice enter">Indice : ${et.ind}</p>` : ""}
+        ${ui.cor ? `<div class="correction enter ${ui.bon ? "ok" : ""}">${et.cor}</div>` : `<div class="aides">
+          ${et.ind && !ui.ind ? `<button class="btn press grow" data-a="findice">Un indice</button>` : ""}
+          <button class="btn press grow" data-a="rappel" data-r="${et.r}">Rappel : ${c.titre}</button>
+          <button class="btn lien press grow" data-a="fcorriger">${et.t === "txt" ? "Voir la réponse" : "Voir la correction"}</button></div>`}
+      </div>
+    </div>
+    ${ui.cor ? `<div class="bravo enter ${ui.bon && !ui.aide ? "ok" : ""}">
+      <h2>${ui.bon && !ui.aide ? "Point faible levé" : "Encore à travailler"}</h2>
+      <p class="muted">${ui.bon && !ui.aide ? "Trouvé seul avec de nouvelles valeurs : l'étape quitte la liste." : "L'étape reste dans tes points faibles. Relis la correction, puis retente avec d'autres valeurs."}</p>
+      ${ui.bon && !ui.aide ? (suiv ? `<a class="btn primaire press grow" href="${base()}/faible/${suiv.n}/${suiv.k}">Point faible suivant</a>` : `<a class="btn primaire press grow" href="${base()}">Plus de point faible : retour au sommaire</a>`)
+        : `<button class="btn primaire press grow" data-a="fautre">Retenter avec d'autres valeurs</button>`}
+      <a class="btn press grow" href="${base()}/exo/${e.n}">Revoir tout l'exercice guidé</a>
+    </div>` : ""}
+  </main>`;
+  app.querySelector("#rep")?.focus({ preventScroll: true });
+}
+function finFaible(bon, msg) {
+  ui.cor = true; ui.bon = bon; ui.msg = msg;
+  if (bon && !ui.aide) delete S[m].f[`${fx.n}:${fx.k}`]; else fx.vu = true;
+  sauver(); const y = scrollY; vFaible(fx); scrollTo(0, y);
 }
 
 // ---------- exercice guidé ----------
@@ -305,12 +388,18 @@ app.addEventListener("submit", ev => {
   ev.preventDefault();
   const e = courant; if (!e) return;
   if (ev.target.dataset.f === "seul") return verifierSeul(e, ev.target);
+  if (ev.target.dataset.f === "faible") { const et = e.etapes[fx.k], brut = document.getElementById("rep").value, x = lireNombre(brut); ui.val = brut;
+    if (isNaN(x)) { ui.msg = "Écris un nombre (virgule ou point, 1,2e-3 accepté)."; ui.bon = false; return vFaible(fx); }
+    if (juste(x, et)) return finFaible(true, `Juste : ${fmt(et.v)} ${et.u}.`);
+    ui.bon = false; ui.aide = true; ui.msg = conseil(x, et, e); Object.assign(fx, { rep: brut, msg: ui.msg, d: jour() }); if (!ui.note) { fx.fois++; ui.note = true; } sauver();
+    const y = scrollY; vFaible(fx); scrollTo(0, y); return; }
   const et = e.etapes[etat(e.n, e.graine).i], brut = document.getElementById("rep").value, x = lireNombre(brut);
   ui.val = brut;
   if (isNaN(x)) { ui.msg = "Écris un nombre (virgule ou point, 1,2e-3 accepté)."; ui.bon = false; return majEtape(); }
   ui.essais = (ui.essais || 0) + 1;
-  if (juste(x, et)) { ui.bon = true; ui.cor = true; ui.msg = `Juste : ${fmt(et.v)} ${et.u}.`; }
-  else { ui.bon = false; ui.msg = conseil(x, et) + (ui.essais >= 2 && !ui.ind && et.ind ? " Un indice peut t'aider." : ""); }
+  if (juste(x, et)) { ui.bon = true; ui.cor = true; ui.msg = `Juste : ${fmt(et.v)} ${et.u}.`; if (!ui.aide) oterFaible(e.n, etat(e.n, e.graine).i); }
+  else { ui.bon = false; ui.msg = conseil(x, et, e); if (!ui.note) { noterFaible(e, etat(e.n, e.graine).i, brut, ui.msg); ui.note = true; }
+    ui.msg += ui.essais >= 2 && !ui.ind && et.ind ? " Un indice peut t'aider." : ""; }
   majEtape();
 });
 function verifierSeul(e, form) {
@@ -322,7 +411,11 @@ function verifierSeul(e, form) {
     if (et.t === "choix") { ui.res[i] = v !== undefined && +v === et.bon; return; }
     const x = lireNombre(v ?? "");
     ui.res[i] = !isNaN(x) && juste(x, et);
-    if (!ui.res[i]) ui.conseils[i] = isNaN(x) ? "Écris un nombre." : conseil(x, et);
+    if (!ui.res[i]) ui.conseils[i] = isNaN(x) ? "Écris un nombre." : conseil(x, et, e);
+  });
+  e.etapes.forEach((et, i) => { if (!et.fin || et.t === "txt") return; // points faibles : on note les ratées, on lève les réussies
+    if (ui.res[i]) oterFaible(e.n, i);
+    else noterFaible(e, i, et.t === "choix" ? et.opts[ui.vals[i]] ?? "" : ui.vals[i] ?? "", et.t === "choix" ? "Mauvais choix : compare les valeurs calculées." : ui.conseils[i]);
   });
   if (e.etapes.every((et, i) => !et.fin || et.t === "txt" || ui.res[i])) noterSeul(e.n, true);
   const y = scrollY; vSeul(e.n); scrollTo(0, y);
@@ -333,15 +426,24 @@ app.addEventListener("click", ev => {
   if (a === "rappel") return ouvrirTiroir(b.dataset.r, b.dataset.m || m);
   if (a === "ancre") { ev.preventDefault(); return document.querySelector(b.getAttribute("href"))?.scrollIntoView({ behavior: "smooth" }); }
   if (!e) return;
-  if (a === "montrer") { noterSeul(e.n, false); ui.montre = true; return vSeul(e.n); }
+  if (a === "fchoix") { const et = e.etapes[fx.k], bon = +b.dataset.i === et.bon;
+    if (!bon) { Object.assign(fx, { rep: et.opts[+b.dataset.i], msg: "Mauvais choix : compare les valeurs calculées.", d: jour() }); fx.fois++; ui.aide = true; }
+    return finFaible(bon, bon ? "Juste." : fx.msg); }
+  if (a === "findice") { ui.ind = true; ui.aide = true; return vFaible(fx); }
+  if (a === "fcorriger") { ui.aide = true; return finFaible(false, ""); }
+  if (a === "fautre") { fx.eg = nouvelleGraine(); sauver(); ui = {}; return vt(() => { vFaible(fx); scrollTo(0, 0); }); }
+  if (a === "montrer") { e.etapes.forEach((et, i) => { if (et.fin && et.t !== "txt" && !ui.res) noterFaible(e, i, "", "Réponses affichées sans essai."); });
+    noterSeul(e.n, false); ui.montre = true; return vSeul(e.n); }
   if (a === "abandon") return noterSeul(e.n, false);
   if (a === "autres") { auto(e.n).fait = true; ui = {}; return rendre(); } // rendre → route → preparerSeul
   if (a === "nouveau-seul") { const au = auto(e.n); au.fait = true; sauver(); return; }
   const s = etat(e.n, e.graine), et = e.etapes[s.i];
   if (a === "indice") { ui.ind = true; ui.aide = true; return majEtape(); }
-  if (a === "corriger") { ui.cor = true; ui.aide ||= et.t !== "txt"; ui.bon = false; ui.msg = ""; return majEtape(); }
+  if (a === "corriger") { if (et.t !== "txt" && !ui.note) noterFaible(e, s.i, ui.val || "", "Correction affichée sans avoir trouvé.");
+    ui.cor = true; ui.aide ||= et.t !== "txt"; ui.bon = false; ui.msg = ""; return majEtape(); }
   if (a === "choix") { const bon = +b.dataset.i === et.bon; ui.bon = bon;
-    if (bon) { ui.cor = true; ui.msg = "Juste."; } else { ui.msg = "Ce n'est pas ce choix. Compare les valeurs calculées."; ui.aide = true; } return majEtape(); }
+    if (bon) { ui.cor = true; ui.msg = "Juste."; if (!ui.aide) oterFaible(e.n, s.i); }
+    else { ui.msg = "Ce n'est pas ce choix. Compare les valeurs calculées."; ui.aide = true; if (!ui.note) { noterFaible(e, s.i, et.opts[+b.dataset.i], ui.msg); ui.note = true; } } return majEtape(); }
   if (a === "suite") {
     s.pas[s.i] = { aide: !!ui.aide, rep: ui.bon && et.t === "num" ? ui.val : "" };
     s.i++; sauver(); ui = {};

@@ -46,7 +46,7 @@ ex(1, "Série 1 · I.1", A, "Oxygène pour métaboliser 1 kg de granulé", "Rame
 
 // ---------- 2 (I.2)
 ex(2, "Série 1 · I.2", A, "Besoin en eau sur l'oxygène limitant", "O₂ pour 1 kg de poisson = IC × 350 g ; chaque m³ d'eau n'apporte que (C entrée − seuil) g d'O₂ ; besoin en eau = O₂ nécessaire / O₂ utilisable par m³.",
-  { ic: 2, c: 7.5, s: 4.5 }, R => ({ ic: R.pick([1.5, 1.8, 2, 2.2, 2.5]), c: R.pick([7, 7.5, 8]), s: R.pick([4, 4.5, 5]) }), p => {
+  { ic: 2, c: 7.5, s: 4.5 }, R => ({ ic: R.v([1.5, 1.8, 2, 2.2, 2.5]), c: R.v([7, 7.5, 8]), s: R.v([4, 4.5, 5]) }), p => {
   const o = p.ic * K, u = p.c - p.s;
   return { enonce: `Il faut 350 g d'O₂ pour oxyder 1 kg d'aliment ; il faut ${g(p.ic)} kg d'aliment pour produire 1 kg de poisson (IC = ${g(p.ic)}). L'élevage reste au-dessus de ${g(p.s)} mg/L (en dessous, le métabolisme est modifié). L'eau contient ${g(p.c)} mg/L d'O₂. Calculer la quantité d'eau nécessaire pour produire 1 kg de poisson.`, etapes: [
     N("O₂ nécessaire pour produire 1 kg de poisson", o, "g", `${g(p.ic)} kg d'aliment × 350 g = <b>${g(o)} g d'O₂</b>.`, "oxygene", { ind: "IC × 350 g." }),
@@ -57,7 +57,7 @@ ex(2, "Série 1 · I.2", A, "Besoin en eau sur l'oxygène limitant", "O₂ pour 
 
 // ---------- 3 (I.3)
 ex(3, "Série 1 · I.3", A, "Besoin en eau selon la température", "Csat (Gameson) baisse quand T monte : moins d'O₂ utilisable par m³, donc plus d'eau par kg de poisson. Besoin = IC × 350 / (Csat − seuil).",
-  { T: [10, 20, 30], S: 35 }, R => ({ T: R.some(9, 3).sort((a, b) => a - b).map(i => [10, 12, 15, 18, 20, 22, 25, 28, 30][i]), S: R.pick([30, 35, 38]) }), p => {
+  { T: [10, 20, 30], S: 35 }, R => ({ T: R.some(9, 3).sort((a, b) => a - b).map(i => [10, 12, 15, 18, 20, 22, 25, 28, 30][i]), S: R.v([30, 35, 38]) }), p => {
   const o = 2 * K;
   return { enonce: `350 g d'O₂ oxydent 1 kg de granulé ; IC = 2. Calculer, pour ${p.T.map(t => t + " °C").join(", ")} et ${p.S} g/L de salinité, le besoin en eau pour produire 1 kg de loup avec un seuil minimal de 4,5 mg/L. [O₂ sat] = (475 − 2,65 × S) / (33,5 + T).`, etapes: [
     N("O₂ nécessaire pour 1 kg de loup", o, "g", `2 × 350 = <b>700 g</b>.`, "oxygene"),
@@ -70,7 +70,7 @@ ex(3, "Série 1 · I.3", A, "Besoin en eau selon la température", "Csat (Gameso
 
 // ---------- 4 (I.4)
 ex(4, "Série 1 · I.4", A, "Température et salinité : laquelle pèse le plus ?", "Construire Csat avec Gameson pour chaque couple (T, S), puis le besoin = 700 / (Csat − 4,5). Comparer les écarts de Csat sur la gamme de chaque facteur.",
-  { T1: 5, T2: 30, S1: 1, S2: 70 }, R => ({ T1: R.pick([5, 10]), T2: R.pick([25, 30]), S1: R.pick([1, 10]), S2: R.pick([50, 60, 70]) }), p => {
+  { T1: 5, T2: 30, S1: 1, S2: 70 }, R => ({ T1: R.v([5, 10]), T2: R.v([25, 30]), S1: R.v([1, 10]), S2: R.v([50, 60, 70]) }), p => {
   const a = csat(p.T1, p.S1), b = csat(p.T2, p.S2), dT = csat(p.T1, 35) - csat(p.T2, 35), dS = csat(20, p.S1) - csat(20, p.S2);
   return { enonce: `Le loup s'élève entre 3 et 33 °C et entre 1 et 70 g/L. 1) Construire la matrice de Csat (760 mmHg) pour T = 5 à 30 °C et S = 1 à 70 g/L (ici, les coins ${p.T1} °C / ${p.S1} g/L et ${p.T2} °C / ${p.S2} g/L). 2) Avec 2 kg de granulé par kg de poisson, 350 g d'O₂ par kg d'aliment et un seuil de 4,5 mg/L, calculer le besoin en eau. 3) Lequel des deux facteurs pèse le plus sur la solubilité ?`, etapes: [
     N(`Csat à ${p.T1} °C et ${p.S1} g/L`, a, "mg/L", `(475 − 2,65 × ${p.S1}) / (33,5 + ${p.T1}) = <b>${f(a)} mg/L</b>.`, "oxygene", { fin: true }),
@@ -114,7 +114,7 @@ ex(6, "Série 1 · I.6", B, "Consommation horaire d'oxygène", "Aliment/j = poid
 
 // ---------- 7 (I.7)
 ex(7, "Série 1 · I.7", A, "Renouvellement pour la croissance ou la survie", "Consommation par m³ = charge × O₂ horaire par kg. Débit par m³ = consommation / (Csat − seuil). Renouvellement = débit / volume × 100. Seuil 4,5 mg/L pour croître, 1 mg/L pour survivre.",
-  { c: 4, T: 20 }, R => ({ c: R.int(0, 4), T: R.pick([15, 20, 25]) }), p => {
+  { c: 4, T: 20 }, R => ({ c: R.int(0, 4), T: R.v([15, 20, 25]) }), p => {
   const [pm, t] = CL[p.c], ch = CHG[p.c], okg = t * 10 * 0.35 / 24, om3 = okg * ch, cs = csat(p.T, 35), q1 = om3 / (cs - 4.5), q2 = om3 / (cs - 1);
   return { enonce: `Loups de ${g(pm)} g (${g(t)} % de leur poids par jour) à une charge de ${g(ch)} kg/m³, eau à ${p.T} °C, 35 g/L, 760 mmHg ; 350 g d'O₂ par kg d'aliment. 1) Consommation horaire moyenne d'O₂ par m³. 2) Besoins en eau pour la croissance (seuil 4,5 mg/L) et pour la survie (seuil 1 mg/L). 3) Taux de renouvellement à appliquer.`, etapes: [
     N("O₂ horaire par kg de biomasse", okg, "g/kg/h", `${g(t * 10)} g d'aliment/kg/j × 0,35 / 24 = <b>${f(okg, 4)} g/kg/h</b>.`, "oxygene"),
@@ -128,7 +128,7 @@ ex(7, "Série 1 · I.7", A, "Renouvellement pour la croissance ou la survie", "C
 
 // ---------- 8 (I.8)
 ex(8, "Série 1 · I.8", B, "Biomasse d'un race-way par l'oxygène consommé", "O₂ consommé par m³ et par heure = (C entrée − C sortie) × renouvellement. Charge = O₂ consommé / consommation de base par kg.",
-  { ci: 7.5, co: 4.6, ren: 100, b: 0.2 }, R => ({ ci: R.pick([7, 7.5, 8]), co: R.pick([4, 4.6, 5]), ren: R.pick([100, 150, 200]), b: R.pick([0.15, 0.2, 0.25]) }), p => {
+  { ci: 7.5, co: 4.6, ren: 100, b: 0.2 }, R => ({ ci: R.v([7, 7.5, 8]), co: R.v([4, 4.6, 5]), ren: R.v([100, 150, 200]), b: R.v([0.15, 0.2, 0.25]) }), p => {
   const o = (p.ci - p.co) * p.ren / 100;
   return { enonce: `Race-way de loups de 20 g, à jeun depuis 24 h, à 18 °C. Métabolisme de base : ${g(p.b)} g d'O₂/kg/h. Renouvellement : ${p.ren} % par heure. O₂ à l'entrée : ${g(p.ci)} mg/L, à la sortie : ${g(p.co)} mg/L. Déterminer la biomasse par m³ d'élevage.`, etapes: [
     N("O₂ consommé par m³ d'élevage et par heure", o, "g/m³/h", `Chaque m³ reçoit ${g(p.ren / 100)} m³/h d'eau qui perd ${g(p.ci - p.co)} g/m³ : <b>${f(o, 2)} g/m³/h</b>.`, "eau", { ind: "ΔC × renouvellement." }),
@@ -138,7 +138,7 @@ ex(8, "Série 1 · I.8", B, "Biomasse d'un race-way par l'oxygène consommé", "
 
 // ---------- 9 (I.10)
 ex(9, "Série 1 · I.10", C, "Vitesse de courant dans une cage cylindrique", "Biomasse → ration → O₂ (× 350 g/kg) en g/h. Débit = O₂ / (Csat − seuil). La cage est dans le sens du courant : l'eau passe par le disque, v = Q / (π r²).",
-  { L: 12, d: 4, ch: 40, T: 25, t: 2 }, R => ({ L: R.pick([8, 10, 12]), d: R.pick([3, 4, 5]), ch: R.pick([20, 30, 40]), T: R.pick([18, 20, 22, 25]), t: R.pick([1.5, 2, 2.5]) }), p => {
+  { L: 12, d: 4, ch: 40, T: 25, t: 2 }, R => ({ L: R.v([8, 10, 12]), d: R.v([3, 4, 5]), ch: R.v([20, 30, 40]), T: R.v([18, 20, 22, 25]), t: R.v([1.5, 2, 2.5]) }), p => {
   const s = PI * (p.d / 2) ** 2, V = s * p.L, Bm = V * p.ch, al = Bm * p.t / 100, o = al * K / 24, c = csat(p.T, 35), Q = o / (c - 4.5), v = Q / 3600 / s;
   return { enonce: `Cage cylindrique de ${p.L} m de long et ${p.d} m de diamètre, orientée dans le sens du courant. Loups de 20 g à ${p.ch} kg/m³. Eau à ${p.T} °C et 35 g/L, poissons nourris à ${g(p.t)} % de leur poids par jour ; 350 g d'O₂ par kg d'aliment. Calculer la vitesse du courant pour garder plus de 4,5 mg/L d'O₂.`, etapes: [
     N("Volume de la cage", V, "m³", `π × ${g(p.d / 2)}² × ${p.L} = <b>${f(V, 1)} m³</b>.`, "cheptel", { ind: "Cylindre : π r² × L." }),
@@ -152,7 +152,7 @@ ex(9, "Série 1 · I.10", C, "Vitesse de courant dans une cage cylindrique", "Bi
 
 // ---------- 10 (II.1)
 ex(10, "Série 1 · II.1", A, "Indice de conversion de l'eau en truiticulture", "Volume d'eau annuel = débit × 31 536 000 s ; IC de l'eau = volume / kg produits.",
-  { q: 1, t: 100 }, R => ({ q: R.pick([0.5, 1, 2]), t: R.pick([50, 100, 150, 200]) }), p => {
+  { q: 1, t: 100 }, R => ({ q: R.v([0.5, 1, 2]), t: R.v([50, 100, 150, 200]) }), p => {
   const vol = p.q * AN, ic = vol / (p.t * 1000), loup = 700 / 3;
   return { enonce: `On considère qu'il faut ${g(p.q)} m³/s d'eau douce pour produire ${p.t} tonnes de truites par an. Calculer l'indice de conversion de l'eau par kg de poisson et le comparer au loup en mer.`, etapes: [
     N("Volume d'eau par an", vol, "m³", `${g(p.q)} × 3 600 × 24 × 365 = <b>${f(vol, 0)} m³</b>.`, "eau", { ind: "Une année = 31 536 000 s." }),
@@ -177,7 +177,7 @@ ex(11, "Série 1 · II.2", E2, "IC en poids frais, en poids sec et rendements", 
 
 // ---------- 12 (II.3 I)
 ex(12, "Série 1 · II.3 I", E2, "Biomasse d'un race-way par l'aliment", "Masse d'aliment = volume × masse volumique. Biomasse = aliment par jour / TAJ.",
-  { s: 2, v: 12, t: 2 }, R => ({ s: R.pick([1, 2, 3]), v: R.pick([10, 12, 15]), t: R.pick([1.5, 2, 2.5]) }), p => {
+  { s: 2, v: 12, t: 2 }, R => ({ s: R.v([1, 2, 3]), v: R.v([10, 12, 15]), t: R.v([1.5, 2, 2.5]) }), p => {
   const m = p.s * p.v * 0.5, Bm = m / (p.t / 100);
   return { enonce: `Race-way de 50 m × 5 m × 2 m. À 20 °C, un loup de 100 g mange environ ${g(p.t)} % de son poids par jour en deux repas. L'éleveur distribue ${p.s} seau${p.s > 1 ? "x" : ""} de ${p.v} L de granulés par jour (masse volumique 0,5 kg/L). Évaluer la biomasse en place.`, etapes: [
     N("Aliment distribué par jour", m, "kg/j", `${p.s} × ${p.v} L × 0,5 kg/L = <b>${g(m)} kg/j</b>.`, "aliment", { ind: "Masse = volume × masse volumique." }),
@@ -188,8 +188,8 @@ ex(12, "Série 1 · II.3 I", E2, "Biomasse d'un race-way par l'aliment", "Masse 
 
 // ---------- 13 (II.3 II-1)
 ex(13, "Série 1 · II.3 II-1", E2, "Poissons échappés d'une cage", "Biomasse = aliment consommé / TAJ ; effectif = biomasse / Pmi ; pertes = effectif initial − effectif restant.",
-  { n0: 15000, t: 3.5, pm: 12.5, al: 2.5 }, R => { const n0 = R.pick([10000, 15000, 20000]), t = R.pick([3, 3.5, 4]), pm = R.pick([12, 12.5, 13]);
-  return { n0, t, pm, al: +(n0 * R.pick([0.3, 0.4, 0.5, 0.6, 0.7]) * pm / 1000 * t / 100).toFixed(1) }; }, p => {
+  { n0: 15000, t: 3.5, pm: 12.5, al: 2.5 }, R => { const n0 = R.v([10000, 15000, 20000]), t = R.v([3, 3.5, 4]), pm = R.v([12, 12.5, 13]);
+  return { n0, t, pm, al: +(n0 * R.v([0.3, 0.4, 0.5, 0.6, 0.7]) * pm / 1000 * t / 100).toFixed(1) }; }, p => {
   const Bm = p.al / (p.t / 100), n = Bm * 1000 / p.pm;
   return { enonce: `Cage cubique de 5 m de côté. À J0, ${g(p.n0)} juvéniles de loup de 10 g. À J10, la cage est crevée ; à J15, l'éleveur estime les pertes par le métabolisme : TAJ ≈ ${g(p.t)} %, Pmi à J15 = ${g(p.pm)} g, ${g(p.al)} kg d'aliment consommés par jour. Estimer le nombre de poissons restants et les pertes.`, etapes: [
     N("Biomasse à J15", Bm, "kg", `${g(p.al)} / ${g(p.t / 100)} = <b>${f(Bm, 1)} kg</b>.`, "aliment"),
@@ -200,7 +200,7 @@ ex(13, "Série 1 · II.3 II-1", E2, "Poissons échappés d'une cage", "Biomasse 
 
 // ---------- 14 (II.3 II-2)
 ex(14, "Série 1 · II.3 II-2", E2, "Vérifier un effectif par la ration", "Biomasse attendue = effectif × Pmi ; ration attendue = biomasse × TAJ. Si les poissons consomment moins, l'effectif est plus faible.",
-  { n: 10000, pm: 75, t: 1.5 }, R => ({ n: R.pick([5000, 8000, 10000, 12000]), pm: R.pick([50, 75, 100]), t: R.pick([1.2, 1.5, 1.8]) }), p => {
+  { n: 10000, pm: 75, t: 1.5 }, R => ({ n: R.v([5000, 8000, 10000, 12000]), pm: R.v([50, 75, 100]), t: R.v([1.2, 1.5, 1.8]) }), p => {
   const Bm = p.n * p.pm / 1000;
   return { enonce: `On doit introduire ${g(p.n)} loups de ${p.pm} g dans des cages. À 20 °C, le TAJ est de ${g(p.t)} %. Comment vérifier qu'il y a bien ${g(p.n)} poissons ?`, etapes: [
     N("Biomasse attendue", Bm, "kg", `${g(p.n)} × ${p.pm} g = <b>${g(Bm)} kg</b>.`, "cheptel"),
@@ -211,7 +211,7 @@ ex(14, "Série 1 · II.3 II-2", E2, "Vérifier un effectif par la ration", "Biom
 
 // ---------- 15 (III.1)
 ex(15, "Série 1 · III.1", E2, "Croissance exponentielle d'un cheptel", "Bn = B0 × (1 + TCJ)ⁿ : chaque jour, la biomasse est multipliée par (1 + TCJ). Sur une année, on enchaîne les facteurs.",
-  { b0: 1000, r: 1, b: 100, r1: 1.5, r2: 0.1 }, R => ({ b0: R.pick([500, 1000, 2000]), r: R.pick([0.5, 1, 2]), b: R.pick([50, 100, 200]), r1: R.pick([1, 1.5, 2]), r2: R.pick([0.1, 0.2, 0.3]) }), p => {
+  { b0: 1000, r: 1, b: 100, r1: 1.5, r2: 0.1 }, R => ({ b0: R.v([500, 1000, 2000]), r: R.v([0.5, 1, 2]), b: R.v([50, 100, 200]), r1: R.v([1, 1.5, 2]), r2: R.v([0.1, 0.2, 0.3]) }), p => {
   const k = 1 + p.r / 100, y1 = p.b * (1 + p.r1 / 100) ** 365, y2 = y1 * (1 + p.r2 / 100) ** 365;
   return { enonce: `1) Un cheptel de ${g(p.b0)} kg croît de ${g(p.r)} % par jour. Poids dans 1, 2 et 3 jours ? 2) Loi de croissance pour un TCJ de a % par jour. 3) Poids final d'un cheptel de ${p.b} kg (Pmi 5 g) dont le TCJ moyen est de ${g(p.r1)} % la première année puis ${g(p.r2)} % la deuxième.`, etapes: [
     N("Biomasse après 1 jour", p.b0 * k, "kg", `${g(p.b0)} × ${g(k)} = <b>${f(p.b0 * k, 1)} kg</b>.`, "croissance", { fin: true }),
@@ -254,14 +254,14 @@ ex(17, "Série 1 · III.3", E2, "Prévision de croissance du loup", "Durée d'un
 // ---------- 18 (III.4)
 const TTEMP = [[12, 0.1], ["15-16", 1], [22, 3], [28, 5]];
 ex(18, "Série 1 · III.4", E2, "Effet de la température sur la croissance", "Même formule n = log(Pf/Pi) / log(1 + TCJ) : passer de 1 à 5 %/j divise la durée par près de 5. Sous 10 °C et au-dessus de 32 °C, le poisson ne grandit plus.",
-  { a: 1, b: 10 }, R => ({ a: R.pick([1, 2]), b: R.pick([5, 8, 10]) }), p => ({
+  { a: 1, b: 10 }, R => ({ a: R.v([1, 1.5, 2]), b: R.v([5, 8, 10]) }), p => ({
   enonce: `Pour un loup de 1 à 10 g, le TCJ moyen est négatif sous 10 °C ; 0,1 %/j à 12 °C ; 1 %/j à 15-16 °C ; 3 %/j à 22 °C ; 5 %/j à 28 °C ; négatif au-dessus de 32 °C. En combien de temps un alevin de ${p.a} g atteint-il ${p.b} g dans ces conditions ?`,
   etapes: [...TTEMP.map(([T, r]) => N(`Durée à ${T} °C (${g(r)} %/j)`, duree(p.a, p.b, r), "j", `log(${p.b} / ${p.a}) / log(${g(1 + r / 100)}) = <b>${f(duree(p.a, p.b, r), 0)} j</b>.`, "croissance", { fin: true })),
     TXT("Et sous 10 °C ou au-dessus de 32 °C ?", "Le TCJ est négatif : l'alevin n'atteint jamais la taille visée, il maigrit.", "croissance")] }));
 
 // ---------- 19 (IV.1)
 ex(19, "Série 1 · IV.1", F, "Rendement réel de la conversion", "En matière sèche : aliment × (1 − humidité), poisson × (1 − teneur en eau). Rendement réel = MS du poisson / MS de l'aliment. Le reste est excrété.",
-  { ic: 2, hg: 11, hp: 75 }, R => ({ ic: R.pick([1.2, 1.5, 1.8, 2, 2.5]), hg: R.pick([8, 10, 11]), hp: R.pick([70, 75, 80]) }), p => {
+  { ic: 2, hg: 11, hp: 75 }, R => ({ ic: R.v([1.2, 1.5, 1.8, 2, 2.5]), hg: R.v([8, 10, 11]), hp: R.v([70, 75, 80]) }), p => {
   const ma = p.ic * (1 - p.hg / 100), mp = 1 - p.hp / 100;
   return { enonce: `Il faut ${g(p.ic)} kg de granulés (${p.hg} % d'eau) pour fabriquer 1 kg de poisson à ${p.hp} % d'eau. Calculer le rendement réel de la conversion.`, etapes: [
     N("Matière sèche de l'aliment", ma, "kg", `${g(p.ic)} × ${g(1 - p.hg / 100)} = <b>${f(ma, 3)} kg</b>.`, "conversion"),
@@ -274,7 +274,7 @@ ex(19, "Série 1 · IV.1", F, "Rendement réel de la conversion", "En matière s
 
 // ---------- 20 (IV.2)
 ex(20, "Série 1 · IV.2", F, "Indice de conversion de l'azote", "N de l'aliment = aliment × % protéines × 16 %. N du poisson = 1 kg × 25 % MS × 52 % × 16 % = 20,8 g. IC azote = N aliment / N poisson ; déchets = la différence.",
-  { pr: 50, ic: 2 }, R => ({ pr: R.pick([40, 44, 47, 50, 52]), ic: R.pick([1.2, 1.5, 1.8, 2]) }), p => {
+  { pr: 50, ic: 2 }, R => ({ pr: R.v([40, 44, 47, 50, 52]), ic: R.v([1.2, 1.5, 1.8, 2]) }), p => {
   const na = p.ic * p.pr / 100 * 0.16 * 1000, np = NPOIS * 1000;
   return { enonce: `Granulé à ${p.pr} % de protéines ; 16 % d'azote dans les protéines ; poisson à 75 % d'eau, avec 52 % de protéines dans le poids sec ; il faut ${g(p.ic)} kg d'aliment pour 1 kg de poisson. Calculer l'indice de conversion de l'azote protéique et sa contrepartie en déchets.`, etapes: [
     N("Azote apporté par l'aliment (pour 1 kg de poisson)", na, "g", `${g(p.ic)} kg × ${g(p.pr / 100)} × 0,16 = <b>${g(na)} g</b>.`, "azote"),
@@ -287,7 +287,7 @@ ex(20, "Série 1 · IV.2", F, "Indice de conversion de l'azote", "N de l'aliment
 
 // ---------- 21 (V.1)
 ex(21, "Série 1 · V.1", G, "Productivité théorique en larves sur l'azote", "1 g de matière vivante contient 0,25 × 0,5 × 0,16 = 0,02 g d'azote. Azote disponible → phytoplancton → zooplancton (10 %) → larves (10 %).",
-  { a: 0.31, b: 0.01 }, R => ({ a: R.pick([0.2, 0.31, 0.5]), b: R.pick([0.01, 0.02, 0.05]) }), p => {
+  { a: 0.31, b: 0.01 }, R => ({ a: R.v([0.2, 0.31, 0.5]), b: R.v([0.01, 0.02, 0.05]) }), p => {
   const k = 0.25 * 0.5 * 0.16, ph = p.a / k;
   return { enonce: `16 % d'azote dans les protéines ; environ 50 % de protéines dans la matière sèche animale ou végétale ; 75 % d'eau dans les animaux et les végétaux ; rendement trophique phyto-zooplancton et larvaire de 10 %. La teneur en N-NH₃ oscille entre ${g(p.b)} et ${g(p.a)} mg/L. Calculer la productivité théorique en larves.`, etapes: [
     N("Azote dans 1 g de matière vivante", k, "g", `0,25 × 0,5 × 0,16 = <b>${g(k)} g</b> (2 %).`, "azote"),
@@ -299,7 +299,7 @@ ex(21, "Série 1 · V.1", G, "Productivité théorique en larves sur l'azote", "
 
 // ---------- 22 (V.2 I-1, I-2)
 ex(22, "Série 1 · V.2 I-1", G, "Biomasse d'une culture de chlorelles", "Volume d'une sphère = 4/3 π r³. Volume d'algues = nombre de cellules × volume d'une cellule ; masse = volume × 1,03 kg/L.",
-  { d: 2, n: 40 }, R => ({ d: R.pick([2, 3, 4]), n: R.pick([10, 20, 40]) }), p => {
+  { d: 2, n: 40 }, R => ({ d: R.v([2, 3, 4]), n: R.v([10, 20, 40]) }), p => {
   const vc = 4 / 3 * PI * (p.d / 2) ** 3, vl = p.n * 1e6 * 1e6 * vc * 1e-15, m = vl * 1.03 * 1000;
   return { enonce: `Les chlorelles sont des sphères de ${p.d} µm de diamètre. Une culture contient environ ${p.n} millions de cellules par mL. Calculer la biomasse par m³ (masse volumique des algues = 1,03 kg/L), puis celle de 1 ha de lagune de 1 m de profondeur.`, etapes: [
     N("Volume d'une cellule", vc, "µm³", `4/3 × π × ${g(p.d / 2)}³ = <b>${f(vc, 3)} µm³</b>.`, "primaire", { ind: "Rayon = diamètre / 2." }),
@@ -311,7 +311,7 @@ ex(22, "Série 1 · V.2 I-1", G, "Biomasse d'une culture de chlorelles", "Volume
 
 // ---------- 23 (V.2 I-3)
 ex(23, "Série 1 · V.2 I-3", G, "Productivité primaire par l'énergie solaire", "Énergie reçue × rendement de la photosynthèse (0,1 %) = énergie fixée. Divisée par l'énergie d'1 g d'algue fraîche, elle donne la masse produite.",
-  { h: 2, e: 7, r: 0.1 }, R => ({ h: R.pick([1.5, 2, 2.5]), e: R.pick([6, 7, 8]), r: R.pick([0.1, 0.2]) }), p => {
+  { h: 2, e: 7, r: 0.1 }, R => ({ h: R.v([1.5, 2, 2.5]), e: R.v([6, 7, 8]), r: R.v([0.1, 0.2]) }), p => {
   const cal = 0.2 * (0.55 * 4.5 + 0.2 * 9 + 0.15 * 4.5), prod = k => k * 10000 * 860 * p.r / 100 / cal / 1000, moy = (p.h + p.e) / 2;
   return { enonce: `Ensoleillement : ${g(p.h)} kW/m²/jour en hiver, ${g(p.e)} kW/m²/jour en été ; 1 kW = 860 Cal. Les algues contiennent 80 % d'eau ; leur matière sèche contient 55 % de protéines (4,5 Cal/g), 20 % de lipides (9 Cal/g) et 15 % de glucides (4,5 Cal/g). Rendement de la photosynthèse : ${g(p.r)} %. Calculer la productivité primaire potentielle de 1 ha de lagune.`, etapes: [
     N("Énergie contenue dans 1 g d'algue fraîche", cal, "Cal", `MS = 0,2 g ; 0,2 × (0,55 × 4,5 + 0,2 × 9 + 0,15 × 4,5) = 0,2 × 4,95 = <b>${g(cal)} Cal</b>.`, "primaire", { ind: "80 % d'eau → 0,2 g de matière sèche." }),
@@ -324,7 +324,7 @@ ex(23, "Série 1 · V.2 I-3", G, "Productivité primaire par l'énergie solaire"
 
 // ---------- 24 (V.2 I-4)
 ex(24, "Série 1 · V.2 I-4", G, "Engrais azoté et phosphoré pour une lagune", "Production → matière sèche (20 %) → protéines (52 %) → azote (16 %) → engrais (÷ teneur). Phosphore = azote / (N/P).",
-  { pr: 300, tn: 33, tp: 26, np: 5 }, R => ({ pr: R.pick([100, 200, 300]), tn: R.pick([33, 34]), tp: R.pick([22, 26]), np: R.pick([5, 10]) }), p => {
+  { pr: 300, tn: 33, tp: 26, np: 5 }, R => ({ pr: R.v([100, 200, 300]), tn: R.v([33, 34]), tp: R.v([22, 26]), np: R.v([5, 10]) }), p => {
   const n = p.pr * 0.2 * 0.52 * 0.16, ph = n / p.np;
   return { enonce: `La matière vivante contient 20 % de matière sèche ; la matière sèche 52 % de protéines ; les protéines 16 % d'azote. Quelle quantité d'engrais faut-il pour produire ${p.pr} t par hectare et par an ? Engrais : nitrate d'ammonium (${p.tn} % d'azote) et dihydrogénophosphate de sodium (${p.tp} % de phosphore) ; rapport N/P = ${p.np}.`, etapes: [
     N("Azote contenu dans la production", n, "t", `${p.pr} × 0,2 × 0,52 × 0,16 = <b>${f(n, 3)} t</b>.`, "azote"),
@@ -336,7 +336,7 @@ ex(24, "Série 1 · V.2 I-4", G, "Engrais azoté et phosphoré pour une lagune",
 
 // ---------- 25 (V.2 II-1, II-2)
 ex(25, "Série 1 · V.2 II-1 et II-2", G, "Filtration des coquillages de l'étang de Thau", "Effectif = biomasse / poids moyen ; débit filtré = effectif × débit individuel ; durée = volume / débit. Vitesse dans un canal = débit / section ; puissance = débit / 80 (W, pour 80 m³/h par W).",
-  { B: 35000, wo: 40, wm: 15 }, R => ({ B: R.pick([30000, 35000, 40000]), wo: R.pick([30, 40, 50]), wm: R.pick([10, 15, 20]) }), p => {
+  { B: 35000, wo: 40, wm: 15 }, R => ({ B: R.v([30000, 35000, 40000]), wo: R.v([30, 40, 50]), wm: R.v([10, 15, 20]) }), p => {
   const V = 7500e4 * 4, no = p.B * 0.6 * 1e6 / p.wo, nm = p.B * 0.4 * 1e6 / p.wm, qh = (no * 10 + nm * 5) / 1000, qe = (no * 20 + nm * 10) / 1000, v = qh / 3600 / 640;
   return { enonce: `Étang de Thau : 7 500 ha, 4 m de profondeur moyenne. Biomasse de coquillages : ${g(p.B)} t, dont 60 % d'huîtres (${p.wo} g en moyenne) et 40 % de moules (${p.wm} g). Filtration : huître 10 L/h en hiver et 20 L/h en été ; moule 5 à 10 L/h. 1) En combien de temps les coquillages filtrent-ils tout l'étang ? 2) On assimile les coquillages à une pompe installée sur le canal de la bordigue (80 m de large, 8 m de profondeur) ; limite théorique : 80 m³/h par W. Vitesse du courant et puissance de la pompe (en hiver) ?`, etapes: [
     N("Volume de l'étang", V, "m³", `7 500 ha × 10 000 m² × 4 m = <b>${f(V, 0)} m³</b>.`, "cheptel", { ind: "1 ha = 10 000 m²." }),
@@ -353,7 +353,7 @@ ex(25, "Série 1 · V.2 II-1 et II-2", G, "Filtration des coquillages de l'étan
 // ---------- 26 (S2 ex 1)
 ex(26, "Série 2 · exercice 1", B, "Charge, biomasse et effectif d'un bassin à jeun", "Convertir les unités (dam, mm, %). O₂ consommé par m³ et par heure = (C entrée − C sortie) × renouvellement. Charge = O₂ consommé / consommation à jeun d'1 kg (formule en Pmi kg).",
   { L: 60, l: 8, h: 1.25, rem: 80, pm: 80, T: 20, S: 33, ti: 94, to: 63, ren: 225 },
-  R => ({ L: R.pick([40, 50, 60]), l: R.pick([5, 8, 10]), h: R.pick([1, 1.25, 1.5]), rem: R.pick([75, 80, 90]), pm: R.pick([50, 80, 120]), T: R.pick([16, 18, 20, 22]), S: R.pick([30, 33, 35]), ti: R.pick([90, 94, 100]), to: R.pick([60, 63, 70]), ren: R.pick([150, 200, 225, 300]) }), p => {
+  R => ({ L: R.v([40, 50, 60]), l: R.v([5, 8, 10]), h: R.v([1, 1.25, 1.5]), rem: R.v([75, 80, 90]), pm: R.v([50, 80, 120]), T: R.v([16, 18, 20, 22]), S: R.v([30, 33, 35]), ti: R.v([90, 94, 100]), to: R.v([60, 63, 70]), ren: R.v([150, 200, 225, 300]) }), p => {
   const V = p.L * p.l * p.h * p.rem / 100, cs = csat(p.T, p.S), ci = cs * p.ti / 100, co = cs * p.to / 100, o = (ci - co) * p.ren / 100, j = jeun(p.pm / 1000, p.T), ch = o * 1000 / j;
   return { enonce: `Bassin parallélépipédique : L = ${g(p.L / 10)} dam, l = ${p.l} m, h = ${g(p.h * 1000)} mm, rempli à ${p.rem} %. Loups de ${p.pm} g, à jeun depuis 24 h. Eau à ${p.T} °C, salinité ${g(p.S / 10)} %. Saturation en O₂ : ${p.ti} % à l'entrée, ${p.to} % à la sortie. Renouvellement : ${p.ren} %/h. Calculer la charge, la biomasse, l'effectif et le débit entrant. Conso O₂ à jeun (mg/kg/h) = 7,5232 × Pmi^−0,23 × T^0,8129 (Pmi en kg).`, etapes: [
     N("Volume d'eau du bassin", V, "m³", `${p.L} × ${p.l} × ${g(p.h)} = ${g(p.L * p.l * p.h)} m³ ; × ${p.rem} % = <b>${g(V)} m³</b>.`, "cheptel", { ind: `${g(p.L / 10)} dam = ${p.L} m ; ${g(p.h * 1000)} mm = ${g(p.h)} m.` }),
@@ -380,7 +380,7 @@ function azoteCage(ration, ic, pr, Qh) {
 // ---------- 27 (S2 ex 2)
 ex(27, "Série 2 · exercice 2", C, "Vitesse minimale du courant et azote rejeté", "O₂ consommé = ration × 350 g/kg. Débit = O₂ / (Csat − seuil) ; v = Q / (côté × profondeur). Azote : (N aliment − N fixé) / débit.",
   { c: 15, h: 8, pm: 95, ch: 40, t: 1.5, T: 21, S: 38, s: 5, v2: 2, ic: 1.4 },
-  R => ({ c: R.pick([10, 12, 15]), h: R.pick([6, 8, 10]), pm: R.pick([80, 95, 120]), ch: R.pick([30, 40, 50]), t: R.pick([1.2, 1.5, 1.8]), T: R.pick([19, 21, 23]), S: R.pick([35, 38]), s: 5, v2: R.pick([1.5, 2, 2.5]), ic: R.pick([1.2, 1.4, 1.6]) }), p => {
+  R => ({ c: R.v([10, 12, 15]), h: R.v([6, 8, 10]), pm: R.v([80, 95, 120]), ch: R.v([30, 40, 50]), t: R.v([1.2, 1.5, 1.8]), T: R.v([19, 21, 23]), S: R.v([35, 38]), s: 5, v2: R.v([1.5, 2, 2.5]), ic: R.v([1.2, 1.4, 1.6]) }), p => {
   const V = p.c * p.c * p.h, Bm = V * p.ch, ra = Bm * p.t / 100, o = ra * K / 24, cs = csat(p.T, p.S), Q = o / (cs - p.s), Sx = p.c * p.h, v = Q / 3600 / Sx, Q2 = p.v2 / 100 * Sx * 3600, az = azoteCage(ra, p.ic, 44, Q2);
   return { enonce: `Cage de ${p.c} m de côté et ${p.h} m de profondeur ; loups de ${p.pm} g à ${p.ch} kg/m³, nourris à satiété, TAJ = ${g(p.t)} %. Eau à ${p.T} °C, ${p.S} g/L, saturée. 1) Vitesse minimale du courant pour garder plus de ${p.s} mg/L à la sortie ? 2) Pour un courant de ${g(p.v2)} cm/s, hausse moyenne de l'azote total à la sortie, avec IC = ${g(p.ic)}. Granulé : 44 % de protéines. Poisson : 75 % d'eau, 52 % de protéines dans la MS. 16 % d'azote dans les protéines. Les deux questions sont indépendantes.`, etapes: [
     N("Biomasse", Bm, "kg", `${p.c} × ${p.c} × ${p.h} = ${V} m³ ; × ${p.ch} = <b>${g(Bm)} kg</b>.`, "cheptel"),
@@ -397,7 +397,7 @@ ex(27, "Série 2 · exercice 2", C, "Vitesse minimale du courant et azote rejet�
 // ---------- 28 (S2 ex 3)
 ex(28, "Série 2 · exercice 3", A, "Pompe, électricité et coût de production", "Production × IC = aliment ; × 350 g/kg = O₂ ; / (Csat − seuil) = volume d'eau ; / 31 536 000 s = débit ; P = 17 × Q × Hmt ; coût total = aliment / 50 %.",
   { pr: 1500, T: 20, S: 38, ic: 1.7, hmt: 1.5, pa: 1.2, pe: 0.13 },
-  R => ({ pr: R.pick([500, 1000, 1500]), T: R.pick([18, 20, 22]), S: R.pick([35, 38]), ic: R.pick([1.5, 1.7, 2]), hmt: R.pick([1, 1.5, 2]), pa: R.pick([1, 1.2, 1.5]), pe: R.pick([0.1, 0.13, 0.15]) }), p => {
+  R => ({ pr: R.v([500, 1000, 1500]), T: R.v([18, 20, 22]), S: R.v([35, 38]), ic: R.v([1.5, 1.7, 2]), hmt: R.v([1, 1.5, 2]), pa: R.v([1, 1.2, 1.5]), pe: R.v([0.1, 0.13, 0.15]) }), p => {
   const al = p.pr * p.ic, o = al * 0.35, cs = csat(p.T, p.S), vol = o * 1e6 / (cs - 4.5), Q = vol / AN, P = 17 * Q * p.hmt, kwh = P * 8760, ca = al * 1000 * p.pa, ce = kwh * p.pe, tot = ca / 0.5;
   return { enonce: `Grossissement de loups en bassins à terre : ${g(p.pr)} t par an, eau à ${p.T} °C, ${p.S} g/L, saturée. IC = ${g(p.ic)} ; [O₂] seuil = 4,5 mg/L ; Hmt = ${g(p.hmt)} m ; aliment ${f(p.pa, 2)} €/kg ; électricité ${f(p.pe, 2)} €/kWh ; P(kW) = 17 × Q × Hmt (Q en m³/s). Calculer la puissance moyenne de la pompe, les charges annuelles en aliment et en électricité, et le coût de production d'1 kg (l'aliment représente environ 50 % du coût total).`, etapes: [
     N("Aliment par an", al, "t", `${g(p.pr)} × ${g(p.ic)} = <b>${f(al, 0)} t</b>.`, "conversion"),
@@ -430,7 +430,7 @@ function cageCourant(p) {
 // ---------- 29 (S2 ex 4)
 ex(29, "Série 2 · exercice 4", C, "Oxygène à la sortie d'une cage", "TAJ lu dans la table → ration → O₂ (× 350 / 24). Débit = v × section. O₂ sortie = Csat − O₂ consommé / débit. Comparer aux seuils 4,5 et 1 mg/L.",
   { c: 10, h: 6, pm: 120, ch: 45, T: 23, S: 35, v: 0.5 },
-  R => ({ c: R.pick([10, 12, 15]), h: R.pick([6, 8]), pm: R.pick([60, 80, 120, 200, 300]), ch: R.pick([20, 30, 45]), T: R.pick([17, 19, 21, 23, 25]), S: 35, v: R.pick([0.5, 1, 2, 3]) }), p => {
+  R => ({ c: R.v([10, 12, 15]), h: R.v([6, 8]), pm: R.v([60, 80, 120, 200, 300]), ch: R.v([20, 30, 45]), T: R.pick([17, 19, 21, 23, 25]), S: 35, v: R.v([0.5, 1, 2, 3]) }), p => {
   const c = cageCourant(p);
   return { enonce: `Cage de ${p.c} m de côté et ${p.h} m de profondeur ; loups de ${p.pm} g à ${p.ch} kg/m³. Eau à ${p.T} °C, ${p.S} g/L ; courant de ${g(p.v)} cm/s. [O₂] seuil de confort = 4,5 mg/L ; seuil létal = 1 mg/L. Utiliser la table de rationnement du loup. Calculer la concentration en O₂ à la sortie. Est-elle suffisante ?`, etapes: c.etapes };
 });
@@ -438,7 +438,7 @@ ex(29, "Série 2 · exercice 4", C, "Oxygène à la sortie d'une cage", "TAJ lu 
 // ---------- 30 (S2 ex 6)
 ex(30, "Série 2 · exercice 6", D, "Panne de pompe : durée de vie, oxygène pur et ammoniac", "Débit = O₂ consommé / (C entrée − C sortie). En panne : O₂ disponible = (C moyenne − 1) × volume ; durée = disponible / consommation. Oxygène pur : débit = besoin / efficacité. AAT = 3 % de l'aliment.",
   { L: 20, l: 3, h: 1.25, ut: 75, pm: 75, ch: 30, t: 1.5, T: 21, S: 35 },
-  R => ({ L: R.pick([15, 20, 25]), l: R.pick([2, 3, 4]), h: R.pick([1, 1.25, 1.5]), ut: R.pick([75, 80, 90]), pm: R.pick([50, 75, 100]), ch: R.pick([20, 30, 40]), t: R.pick([1.2, 1.5, 2]), T: R.pick([18, 21, 24]), S: R.pick([35, 38]) }), p => {
+  R => ({ L: R.v([15, 20, 25]), l: R.v([2, 3, 4]), h: R.v([1, 1.25, 1.5]), ut: R.v([75, 80, 90]), pm: R.v([50, 75, 100]), ch: R.v([20, 30, 40]), t: R.v([1.2, 1.5, 2]), T: R.v([18, 21, 24]), S: R.v([35, 38]) }), p => {
   const V = p.L * p.l * p.h * p.ut / 100, Bm = V * p.ch, ra = Bm * p.t / 100, o = ra * K / 24, cs = csat(p.T, p.S), dC = 0.2 * cs, Q = o / dC,
     dispo = (0.8 * cs - 1) * V, dur = dispo / o, inj = o / 0.2, lmin = inj / 1.429 / 60, aat = ra * 0.03 * 1000 / 24, tA = 2 * V / aat;
   return { enonce: `Bassin en circuit ouvert : L = ${p.L} m, l = ${g(p.l / 10)} dam, h = ${g(p.h * 1000)} mm ; volume utile = ${p.ut} % du volume total. Poissons de ${p.pm} g à ${p.ch} kg/m³, nourris à ${g(p.t)} % de la biomasse par jour. Eau à ${p.T} °C, salinité ${g(p.S / 10)} %, O₂ à 100 % de saturation à l'entrée ; O₂ moyen dans le bassin = O₂ en sortie = 80 % de la saturation ; pH 8,3. 1) Débit et taux de renouvellement. 2) Les pompes tombent en panne 1 h 30 après l'unique repas : durée de vie probable (seuil létal 1 ppm) ? 3) Masse d'O₂ à apporter par heure. 4) Diffuseurs d'O₂ pur microporeux (5 L/min au plus, efficacité 20 %) : débit d'O₂ et nombre de diffuseurs. 5) L'AAT rejeté vaut environ 3 % de l'aliment ingéré ; seuil létal 2 ppm à pH ≥ 8,2 : en combien de temps est-il atteint ?`, etapes: [
@@ -476,7 +476,7 @@ ex(31, "Série 2 · exercice 7", E2, "Trouver le TAJ optimal (tilapias)", "Bioma
 // ---------- 32 (S2 ex 8)
 ex(32, "Série 2 · exercice 8", D, "Aérer un bassin de truites", "C entrée nécessaire = seuil + O₂ consommé / débit ; si elle dépasse Csat, il manque (consommation − ce que l'eau apporte jusqu'au seuil). Air : 1,293 × 0,232 kg d'O₂ par m³ ; débit d'air = besoin / (O₂ par m³ × efficacité).",
   { L: 50, l: 5, h: 1.5, rem: 90, pm: 90, ch: 60, t: 1.6, fcr: 1.1, T: 13, S: 0.6, ren: 150 },
-  R => ({ L: R.pick([40, 50]), l: R.pick([4, 5]), h: R.pick([1.2, 1.5]), rem: R.pick([80, 90]), pm: R.pick([60, 90, 120]), ch: R.pick([50, 60, 70]), t: R.pick([1.4, 1.6, 1.8]), fcr: R.pick([1, 1.1, 1.2]), T: R.pick([11, 13, 15]), S: R.pick([0, 0.6]), ren: R.pick([100, 150]) }), p => {
+  R => ({ L: R.v([40, 50]), l: R.v([4, 5]), h: R.v([1.2, 1.5]), rem: R.v([80, 90]), pm: R.v([60, 90, 120]), ch: R.v([50, 60, 70]), t: R.v([1.4, 1.6, 1.8]), fcr: R.v([1, 1.1, 1.2]), T: R.v([11, 13, 15]), S: R.v([0, 0.6]), ren: R.v([100, 150]) }), p => {
   const V = p.L * p.l * p.h * p.rem / 100, Bm = V * p.ch, ra = Bm * p.t / 100, o = ra * K / 24, Q = V * p.ren / 100, ci = 6.5 + o / Q, cs = csat(p.T, p.S),
     apport = (cs - 6.5) * Q, bes = Math.max(0, o - apport), oair = 1.293 * 0.232 * 1000, air = bes / (oair * 0.15), az = azoteCage(ra, p.fcr, 44, Q);
   return { enonce: `Bassin de ${p.L} × ${p.l} × ${g(p.h)} m rempli à ${p.rem} %. Truites AEC de ${p.pm} g à ${p.ch} kg/m³ ; TAJ = ${g(p.t)} % ; FCR = ${g(p.fcr)}. Eau à ${p.T} °C, ${g(p.S)} g/L, saturée à l'entrée ; renouvellement ${p.ren} %/h. L'O₂ à la sortie doit rester au-dessus de 6,5 ppm. 1) O₂ nécessaire à l'entrée ? Est-ce possible ? 2) Diffuseurs d'air en céramique (20 L/min, efficacité 15 %) : besoin en O₂ (g/h), débit d'air, nombre de diffuseurs. 3) Granulé à 44 % de protéines, truite à 75 % d'eau et 52 % de protéines dans la MS, 16 % d'azote : concentration en azote total à la sortie.`, etapes: [
@@ -497,7 +497,7 @@ ex(32, "Série 2 · exercice 8", D, "Aérer un bassin de truites", "C entrée n�
 // ---------- 33 (S3 ex 1)
 ex(33, "Série 3 · exercice 1", B, "Bassin à jeun : charge, biomasse et pompe", "Charge = O₂ consommé par m³ et par heure / consommation à jeun d'1 kg. Biomasse sur le volume d'eau (taux de remplissage). P(kW) = 17 × Q (m³/s) × Hmt.",
   { L: 35, l: 8, h: 1, pm: 30, T: 20, ci: 7.42, co: 4.2, ren: 300, rem: 80, hmt: 2.1 },
-  R => ({ L: R.pick([25, 35, 40]), l: R.pick([5, 8]), h: R.pick([1, 1.2]), pm: R.pick([20, 30, 50]), T: R.pick([16, 18, 20, 22]), ci: R.pick([7, 7.42, 8]), co: R.pick([4, 4.2, 5]), ren: R.pick([200, 300]), rem: R.pick([80, 90]), hmt: R.pick([1.5, 2.1, 3]) }), p => {
+  R => ({ L: R.v([25, 35, 40]), l: R.v([5, 8]), h: R.v([1, 1.2]), pm: R.v([20, 30, 50]), T: R.v([16, 18, 20, 22]), ci: R.v([7, 7.42, 8]), co: R.v([4, 4.2, 5]), ren: R.v([200, 300]), rem: R.v([80, 90]), hmt: R.v([1.5, 2.1, 3]) }), p => {
   const j = jeun(p.pm / 1000, p.T), o = (p.ci - p.co) * p.ren / 100, ch = o * 1000 / j, V = p.L * p.l * p.h * p.rem / 100, Qs = V * p.ren / 100 / 3600;
   return { enonce: `Bassin de ${p.L} × ${p.l} × ${g(p.h)} m ; loups de ${p.pm} g à jeun depuis 24 h ; eau à ${p.T} °C ; O₂ ${g(p.ci)} g/m³ à l'entrée, ${g(p.co)} g/m³ à la sortie ; renouvellement ${p.ren} %/h. 1) Charge. 2) Biomasse (bassin rempli à ${p.rem} %). 3) Effectif. 4) Hmt = ${g(p.hmt)} mCE : puissance de la pompe. Conso O₂ à jeun (mg/kg/h) = 7,5232 × Pmi^−0,23 × T^0,8129 (Pmi en kg) ; P(kW) = 17 × Q × Hmt.`, etapes: [
     N("Consommation à jeun d'1 kg", j, "mg/kg/h", `7,5232 × ${g(p.pm / 1000)}^−0,23 × ${p.T}^0,8129 = <b>${f(j, 2)} mg/kg/h</b>.`, "oxygene", { ind: "Pmi en kg." }),
@@ -512,7 +512,7 @@ ex(33, "Série 3 · exercice 1", B, "Bassin à jeun : charge, biomasse et pompe"
 // ---------- 34 (S3 ex 2)
 ex(34, "Série 3 · exercice 2", C, "Cage : oxygène en sortie et azote rejeté", "Même démarche que l'exercice 4 de la série 2, puis le bilan d'azote avec le débit du nouveau courant.",
   { c: 12, h: 6, pm: 80, ch: 50, T: 23, S: 35, v: 0.6, v2: 1.8, ic: 1.4 },
-  R => ({ c: R.pick([10, 12, 15]), h: R.pick([6, 8]), pm: R.pick([60, 80, 120, 200]), ch: R.pick([30, 40, 50]), T: R.pick([19, 21, 23, 25]), S: 35, v: R.pick([0.6, 1, 2]), v2: R.pick([1.5, 1.8, 2.5]), ic: R.pick([1.2, 1.4, 1.6]) }), p => {
+  R => ({ c: R.v([10, 12, 15]), h: R.v([6, 8]), pm: R.v([60, 80, 120, 200]), ch: R.v([30, 40, 50]), T: R.pick([19, 21, 23, 25]), S: 35, v: R.v([0.6, 1, 2]), v2: R.v([1.5, 1.8, 2.5]), ic: R.v([1.2, 1.4, 1.6]) }), p => {
   const c = cageCourant(p), Q2 = p.v2 / 100 * c.Sx * 3600, az = azoteCage(c.ra, p.ic, 44, Q2);
   return { enonce: `Cage de ${p.c} m de côté et ${p.h} m de profondeur ; loups de ${p.pm} g à ${p.ch} kg/m³ ; eau à ${p.T} °C et ${p.S} g/L ; courant de ${g(p.v)} cm/s. Table de rationnement du loup. 1) O₂ à la sortie ; est-ce suffisant, quels risques, que proposer ? 2) Pour ${g(p.v2)} cm/s, hausse moyenne de l'azote total à la sortie avec IC = ${g(p.ic)}. Granulé à 44 % de protéines ; poisson à 75 % d'eau et 52 % de protéines dans la MS ; 16 % d'azote dans les protéines.`, etapes: [
     ...c.etapes,
@@ -523,7 +523,7 @@ ex(34, "Série 3 · exercice 2", C, "Cage : oxygène en sortie et azote rejeté"
 
 // ---------- 35 (S3 ex 3)
 ex(35, "Série 3 · exercice 3", F, "Pisciculture de truites et rejet d'azote", "N aliment = production × IC × % protéines × 16 %. N poisson = production × 0,0208. Rejet = différence. Débit minimal = rejet annuel / (0,1 g/m³ × 31 536 000 s).",
-  { pr: 50, ic: 1.2, pt: 47, q: 1.2 }, R => ({ pr: R.pick([30, 50, 80]), ic: R.pick([1.1, 1.2, 1.4]), pt: R.pick([44, 47, 50]), q: R.pick([0.8, 1.2, 1.5]) }), p => {
+  { pr: 50, ic: 1.2, pt: 47, q: 1.2 }, R => ({ pr: R.v([30, 50, 80]), ic: R.v([1.1, 1.2, 1.4]), pt: R.v([44, 47, 50]), q: R.v([0.8, 1.2, 1.5]) }), p => {
   const na = p.pr * p.ic * p.pt / 100 * 0.16, np = p.pr * NPOIS, rej = na - np, qm = rej * 1e6 / 0.1 / AN;
   return { enonce: `Pisciculture de ${p.pr} t de truites AEC par an en circuit ouvert. Source : ${g(p.q)} m³/s à l'étiage, 12 °C, saturée, sans azote. 16 % d'azote dans les protéines ; poisson à 75 % d'eau et 52 % de protéines dans la MS ; IC = ${g(p.ic)} ; granulé à ${p.pt} % de protéines. 1) IC de l'azote et rendement. 2) Azote total rejeté par an. 3) Débit minimal pour rester sous 0,1 mg/L d'azote total en sortie. La source suffit-elle ?`, etapes: [
     N("Azote distribué par an", na, "t", `${p.pr} × ${g(p.ic)} = ${g(p.pr * p.ic)} t d'aliment ; × ${g(p.pt / 100)} × 0,16 = <b>${f(na, 3)} t</b>.`, "azote"),
@@ -540,7 +540,7 @@ ex(35, "Série 3 · exercice 3", F, "Pisciculture de truites et rejet d'azote", 
 function rng(seed) {
   let a = seed >>> 0;
   const r = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  return { pick: arr => arr[Math.floor(r() * arr.length)], int: (a, b) => a + Math.floor(r() * (b - a + 1)),
+  return { v: arr => { const d = Math.max(...arr.map(x => (String(x).split(".")[1] || "").length)), s = 10 ** -d, lo = Math.min(...arr), hi = Math.max(...arr); return +(lo + s * Math.floor(r() * (Math.round((hi - lo) / s) + 1))).toFixed(d); }, pick: arr => arr[Math.floor(r() * arr.length)], int: (a, b) => a + Math.floor(r() * (b - a + 1)),
     some: (n, k) => { const ix = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [ix[i], ix[j]] = [ix[j], ix[i]]; } return ix.slice(0, k); } };
 }
 function construire(n, graine = 0) {
