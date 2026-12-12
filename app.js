@@ -7,6 +7,8 @@
 const MAT = window.MATIERES;
 MAT.physico = { titre: "Physico-chimie de l'eau", sous: "Les 40 exercices du TD 2026 de W. Balmer.", cours: window.COURS, exos: window.EXOS, coeur: window.PARCOEUR,
   source: "Sources : supports de W. Balmer (Notions fondamentales de chimie, Gestion des paramètres physico-chimiques, Gaz dissous) et TD physico-chimie de l'eau 2026. Les TD n'ont pas de corrigé officiel : corrections faites avec les formules du cours, les points hors supports sont marqués « à vérifier »." };
+MAT.bio = { titre: "Biologie", coeur: window.PARCOEUR_BIO, cours: [], exos: { liste: [], construire: () => ({ etapes: [] }) },
+  coeurSrc: "Sources : quiz Plongée (cours Bio Poissons, Crustacés, Reproduction et développement) et notes de cours d'élèves pour les compléments. Chaque notion renvoie à ses schémas à compléter." };
 const ORDRE = ["physico", "biogestion"];
 const app = document.getElementById("app"), tiroir = document.getElementById("tiroir");
 const CLE = "physico-ts3a";
@@ -14,7 +16,7 @@ const hote = (() => { try { return window.parent !== window && window.parent.PLO
 const S = hote ? hote.lire() : JSON.parse(localStorage.getItem(CLE) || "{}");
 if (S.g || S.ex) { S.physico = { g: S.g || S.ex, auto: S.auto || {} }; delete S.g; delete S.ex; delete S.auto; } // ancien format : physico seul
 ORDRE.forEach(k => { S[k] ||= {}; S[k].g ||= {}; S[k].auto ||= {}; S[k].f ||= {}; if (MAT[k].coeur) S[k].pc ||= {}; }); // pc : par cœur, { id question : { ok, ko, der } }
-S.sch ||= {}; // schémas à compléter : { id : { n essais, der bonnes au dernier essai, best, d } }
+S.sch ||= {}; S.bio ||= {}; S.bio.pc ||= {}; S.bio.f ||= {}; // schémas à compléter : { id : { n essais, der bonnes au dernier essai, best, d } }
 const elaguer = () => ORDRE.forEach(k => { // on ne garde que ce qui a été commencé
   for (const [c, v] of Object.entries(S[k].g)) if (!v.i && !v.pas.length) delete S[k].g[c];
   for (const [c, v] of Object.entries(S[k].auto)) if (!v.graine && !v.hist.length) delete S[k].auto[c];
@@ -91,7 +93,7 @@ function route() {
   if (a === "coeur" && X().coeur) return vCoeur;
   if (a === "reciter" && X().coeur) return () => { rec = session(b); vRec(); };
   if (a === "faible" && S[m].f[`${b}:${c}`]) return () => { const x = S[m].f[`${b}:${c}`]; if (x.vu) { x.eg = 0; delete x.vu; } vFaible(x); }; // revenu : nouvelles valeurs
-  return vMatiere;
+  return LISTE().length ? vMatiere : vCoeur; // biologie : seulement du par cœur
 }
 function rendre() { const vue = route(); vt(() => { vue(); scrollTo(0, 0); }); }
 addEventListener("hashchange", () => { ui = {}; fermerTiroir(); rendre(); });
@@ -113,6 +115,7 @@ function vAccueil() {
       return `<a class="ligne matiere press grow enter" style="--i:${i + 3}" href="#/${k}"><span><b>${MAT[k].titre}</b><span class="barre"><i style="width:${b.seuls / b.total * 100}%"></i></span></span><span class="etat">${b.seuls} sur ${b.total} réussis seul · ${b.finis} faits en guidé${faibles(k).length ? ` · ${faibles(k).length} points faibles` : ""}</span></a>`; }).join("")}
       <a class="ligne matiere press grow enter" style="--i:5" href="#/fonctions"><span><b>Fonctions</b><span class="muted petit">Les formules mères des deux matières : à quoi elles servent, leurs valeurs, quand les réutiliser.</span></span><span class="etat">${window.FONCTIONS.length} formules</span></a>
       <a class="ligne matiere press grow enter" style="--i:6" href="#/schemas"><span><b>Schémas à compléter</b><span class="barre"><i style="width:${SCH.filter(scReussi).length / SCH.length * 100}%"></i></span><span class="muted petit">Biologie des poissons, des crustacés, reproduction : les schémas des diaporamas, légendes cachées.</span></span><span class="etat">${SCH.filter(scReussi).length} sur ${SCH.length} sans faute</span></a>
+      <a class="ligne matiere press grow enter" style="--i:7" href="#/bio"><span><b>Biologie par cœur</b><span class="muted petit">Poissons, crustacés, reproduction : fiches, cartes, QCM du quiz et compléments des notes de cours.</span></span><span class="etat">${(m = "bio", sues().length)} sur ${toutes().length} sues</span></a>
     </div>
   </main>`;
 }
@@ -338,7 +341,7 @@ const sues = () => toutes().filter(q => S[m].pc[q.id]?.der);
 let rec = null; // séance de récitation : { liste, i, rep, bons }
 function session(id) { // jamais vues d'abord, puis ratées, puis les autres ; 10 questions (toute la notion si on en choisit une)
   const pool = toutes().filter(q => !id || q.notion.id === id), rang = q => { const x = S[m].pc[q.id]; return !x ? 0 : !x.der ? 1 : 2 + x.ok; };
-  const liste = pool.map(q => [rang(q), Math.random(), q]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, id ? pool.length : 10)
+  const liste = pool.map(q => [rang(q), Math.random(), q]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, id ? 15 : 10)
     .map(([, , q]) => q.t === "num" ? { ...q, ...q.gen() } : q).sort(() => Math.random() - 0.5);
   return { id, liste, i: 0, rep: null, bons: 0, rates: [] };
 }
@@ -350,10 +353,10 @@ const ficheHtml = h => h.replaceAll("<table>", '<div class="tableau fiche"><tabl
 function vCoeur() {
   const N = X().coeur, tot = toutes().length, su = sues().length;
   app.innerHTML = `<main>
-    <a class="btn lien retour press grow" href="${base()}">${X().titre}</a>
+    <a class="btn lien retour press grow" href="${LISTE().length ? base() : "#/"}">${LISTE().length ? X().titre : "Toutes les matières"}</a>
     <header class="tete">
-      <h1 class="reveal">Par cœur</h1>
-      <p class="muted enter" style="--i:1">Les notions à savoir sans réfléchir. Apprends la fiche, puis récite : cartes, QCM du quiz Plongée et petits calculs avec des valeurs à chaque fois nouvelles.</p>
+      <h1 class="reveal">${LISTE().length ? "Par cœur" : `${X().titre} par cœur`}</h1>
+      <p class="muted enter" style="--i:1">Les notions à savoir sans réfléchir. Apprends la fiche, puis récite : cartes, QCM du quiz Plongée${LISTE().length ? " et petits calculs avec des valeurs à chaque fois nouvelles" : ", exercices et compléments des notes de cours"}.</p>
       <div class="barre enter" style="--i:2" role="progressbar" aria-label="Questions sues" aria-valuenow="${su}" aria-valuemax="${tot}"><i style="width:${su / tot * 100}%"></i></div>
       <p class="muted num enter" style="--i:2">${su} sur ${tot} questions sues au dernier essai</p>
     </header>
@@ -364,10 +367,11 @@ function vCoeur() {
         <p class="muted petit">${ok} sur ${qs} sues · ${n.src}</p>
         <details><summary class="btn lien press">Apprendre la fiche</summary><div class="fiche">${ficheHtml(n.fiche)}</div></details>
         <div class="aides"><a class="btn press grow" href="${base()}/reciter/${n.id}">Réciter cette notion</a>
-          <button class="btn press grow" data-a="rappel" data-r="${n.r}">Rappel : ${coursDe(n.r).titre}</button>
-          ${n.td.map(t => `<a class="btn lien press grow" href="${base()}/exo/${t}">TD ${t}</a>`).join("")}</div>
+          ${n.r ? `<button class="btn press grow" data-a="rappel" data-r="${n.r}">Rappel : ${coursDe(n.r).titre}</button>` : ""}
+          ${SCH.filter(x => x.mat === n.mat).length ? `<a class="btn press grow" href="#/schemas">Schémas (${SCH.filter(x => x.mat === n.mat).length})</a>` : ""}
+          ${(n.td || []).map(t => `<a class="btn lien press grow" href="${base()}/exo/${t}">TD ${t}</a>`).join("")}</div>
       </section>`; }).join("")}
-    <p class="source">Sources : W. Balmer, « Gestion des paramètres physico-chimiques de l'eau en aquaculture » (pages du PDF) et « Cours Gaz Dissous 2026-2027 » (numéros de diapo). QCM repris du quiz de Plongée.</p>
+    <p class="source">${X().coeurSrc || `Sources : W. Balmer, « Gestion des paramètres physico-chimiques de l'eau en aquaculture » (pages du PDF) et « Cours Gaz Dissous 2026-2027 » (numéros de diapo). QCM repris du quiz de Plongée.`}</p>
   </main>`;
 }
 function vRec() {

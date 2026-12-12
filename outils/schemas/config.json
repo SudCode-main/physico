@@ -2141,5 +2141,336 @@
 24
 ]
 ]
+},
+{
+"id": "poisson-nageoires-basales",
+"pdf": "poissons",
+"p": 8,
+"src": "ocr",
+"titre": "Nageoires monobasales et polybasales",
+"crop": [
+0,
+0.03,
+1,
+0.92
+],
+"L": [
+[
+"Cubitus",
+2
+],
+[
+"Rayons dermiques",
+[
+3,
+4
+]
+],
+[
+"Pièce basale",
+[
+6,
+7
+]
+],
+[
+"Radius",
+8
+],
+[
+"Nageoire monobasale (Dipneuste)",
+[
+9,
+10
+]
+],
+[
+"Pièces basales",
+11
+],
+[
+"rayons dermiques",
+12
+],
+[
+"Rayons dermiques",
+13
+],
+[
+"Pièce basale",
+[
+14,
+15
+]
+],
+[
+"Sarcoptérygiens",
+16
+],
+[
+"Nageoires polybasales (Actinoptérygiens)",
+[
+17,
+18
+]
+]
+]
+},
+{
+"id": "poisson-contre-courant",
+"pdf": "poissons",
+"p": 30,
+"titre": "Contre-courant et courant parallèle",
+"crop": [
+0.05,
+0.25,
+0.75,
+0.68
+],
+"L": [
+[
+"eau",
+3
+],
+[
+"eau",
+2
+],
+[
+"sang",
+8
+],
+[
+"sang",
+9
+],
+[
+"Système à contre-courant",
+[
+[
+11,
+0,
+25
+]
+]
+],
+[
+"Système à courant parallèle",
+[
+[
+11,
+29,
+57
+]
+]
+]
+]
+},
+{
+"id": "crustace-branchies",
+"pdf": "crust",
+"p": 64,
+"titre": "Les trois types de branchies",
+"crop": [
+0.02,
+0.205,
+0.98,
+0.99
+],
+"L": [
+[
+"trichobranchies",
+[
+[
+3,
+0,
+15
+]
+]
+],
+[
+"dendrobranchies",
+[
+[
+3,
+16,
+31
+]
+]
+],
+[
+"phyllobranchies",
+4
+],
+[
+"Branchies filamenteuses",
+5
+],
+[
+"Branchies lamellaires",
+6
+],
+[
+"Macroures, Anomoures, Crevettes Sténopodidés",
+[
+7,
+8
+]
+],
+[
+"Dendrobranchiates",
+9
+],
+[
+"Brachyoures, Crevettes Caridés",
+[
+11,
+12
+]
+]
+]
+},
+{
+"id": "crustace-nerveux",
+"pdf": "crust",
+"p": 70,
+"titre": "Système nerveux d'un Décapode",
+"crop": [
+0.05,
+0.15,
+0.98,
+0.85
+],
+"L": [
+[
+"Aorte postérieure",
+2
+],
+[
+"Aorte antérieure",
+3
+],
+[
+"Cavité péricardique + cœur",
+[
+4,
+5
+]
+],
+[
+"Ganglions cérébroïdes",
+6
+],
+[
+"Collier péri-œsophagien",
+[
+7,
+8
+]
+],
+[
+"Ganglion sous-œsophagien",
+[
+9,
+10
+]
+],
+[
+"Ganglion",
+11
+],
+[
+"Chaîne nerveuse ventrale",
+[
+12,
+13
+]
+]
+]
+},
+{
+"id": "crustace-ommatidie",
+"pdf": "crust",
+"p": 72,
+"src": "ocr",
+"titre": "Œil composé : ommatidie",
+"crop": [
+0.04,
+0.27,
+0.5,
+0.93
+],
+"L": [
+[
+"cornée",
+4
+],
+[
+"cristallin",
+5
+],
+[
+"rétinule",
+25
+],
+[
+"rhabdome",
+26
+],
+[
+"cellule pigmentaire secondaire",
+[
+27,
+28,
+29
+]
+],
+[
+"cellule pigmentaire secondaire",
+[
+42,
+43,
+44
+]
+],
+[
+"cellule rétinienne photoréceptrice",
+[
+45,
+46,
+47
+]
+]
+]
+},
+{
+"id": "crustace-nauplius",
+"pdf": "crust",
+"p": 88,
+"titre": "Stade nauplius",
+"crop": [
+0.05,
+0.33,
+0.98,
+0.66
+],
+"L": [
+[
+"Œil nauplien",
+6
+],
+[
+"Antennules uniramées (1p.)",
+7
+],
+[
+"Antennes biramées (1p.)",
+8
+],
+[
+"Mandibules biramées (1p.)",
+9
+]
+]
 }
 ]
