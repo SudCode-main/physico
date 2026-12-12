@@ -139,3 +139,23 @@ details > summary::-webkit-details-marker { display: none; }
 .fiche p + p, .fiche .formule { margin-top: 16px; }
 .tableau.fiche td, .tableau.fiche th { white-space: normal; text-align: left; }
 .rates { margin-top: 16px; padding-left: 24px; }
+
+/* schémas à compléter */
+main.large { max-width: 1120px; }
+.schema-cadre { margin: 24px -24px 0; padding: 0 24px; overflow-x: auto; }
+.schema { position: relative; min-width: 680px; background: #fff; border-radius: var(--rayon); overflow: hidden; container-type: inline-size; }
+.schema img { display: block; width: 100%; height: 100%; }
+.trou { position: absolute; display: flex; align-items: center; justify-content: center; padding: 0 2px; border: 0; border-radius: 0; cursor: pointer;
+  background: var(--surface2); color: var(--texte2); font: 700 clamp(9px, 1.15cqw, 14px)/1.05 -apple-system, system-ui, sans-serif; text-align: center;
+  overflow: hidden; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.trou.rempli { color: var(--texte); }
+.trou.choisi { background: var(--accent); color: var(--fond); }
+.trou.juste { background: var(--surface); color: var(--accent); }
+.trou.faux { background: var(--ko); color: #fff; }
+.trou.corrige { background: var(--surface); color: var(--texte); box-shadow: inset 0 0 0 2px var(--ko); }
+.trou:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.consigne { margin-top: 24px; }
+.banque { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.banque .btn { min-height: 44px; padding: 0 16px; font-weight: 400; }
+.banque .btn:disabled { opacity: .2; }
+.banque { position: sticky; bottom: 0; z-index: 2; max-height: 38vh; overflow-y: auto; padding: 16px 0; background: var(--fond); }

@@ -1,0 +1,2145 @@
+[
+{
+"id": "poisson-morpho",
+"pdf": "poissons",
+"p": 17,
+"titre": "Morphologie externe d'un poisson osseux",
+"crop": [
+0,
+0.11,
+0.75,
+0.56
+],
+"L": [
+[
+"tête",
+2
+],
+[
+"tronc",
+6
+],
+[
+"queue",
+7
+],
+[
+"écailles",
+4
+],
+[
+"narines",
+3
+],
+[
+"nageoire dorsale",
+8
+],
+[
+"ligne latérale",
+9
+],
+[
+"œil",
+10
+],
+[
+"nageoire caudale",
+[
+11,
+12
+]
+],
+[
+"bouche",
+13
+],
+[
+"opercule",
+14
+],
+[
+"nageoires pectorales",
+[
+15,
+16
+]
+],
+[
+"nageoires pelviennes",
+[
+17,
+18
+]
+],
+[
+"anus",
+19
+],
+[
+"pédoncule caudal",
+[
+20,
+21
+]
+],
+[
+"nageoire anale",
+[
+22,
+23
+]
+]
+]
+},
+{
+"id": "requin-morpho",
+"pdf": "poissons",
+"p": 17,
+"src": "ocr",
+"titre": "Morphologie externe d'un requin",
+"crop": [
+0,
+0.56,
+0.92,
+0.99
+],
+"L": [
+[
+"Première nageoire dorsale",
+19
+],
+[
+"Première épine dorsale",
+20
+],
+[
+"Échancrure précaudale",
+24
+],
+[
+"Deuxième nageoire dorsale",
+25
+],
+[
+"Œil",
+[
+[
+26,
+0,
+3
+]
+]
+],
+[
+"Évent",
+[
+[
+26,
+4,
+9
+]
+]
+],
+[
+"Narine",
+27
+],
+[
+"Museau",
+28
+],
+[
+"Encoche",
+29
+],
+[
+"Nageoire caudale",
+30
+],
+[
+"Bouche",
+31
+],
+[
+"Sillon labial",
+32
+],
+[
+"Fentes branchiales",
+33
+],
+[
+"Nageoires pectorales",
+35
+],
+[
+"Carène",
+37
+],
+[
+"Nageoire anale",
+38
+],
+[
+"Ptérygopodes (mâles)",
+39
+],
+[
+"Nageoires pelviennes",
+40
+]
+]
+},
+{
+"id": "poisson-narine",
+"pdf": "poissons",
+"p": 19,
+"titre": "Structure de la narine",
+"crop": [
+0,
+0.2,
+0.47,
+0.62
+],
+"L": [
+[
+"bulbe olfactif",
+2
+],
+[
+"narine externe",
+[
+3,
+4
+]
+],
+[
+"sac olfactif",
+5
+],
+[
+"septum nasal",
+[
+7,
+8
+]
+],
+[
+"capsule olfactive",
+10
+]
+]
+},
+{
+"id": "poisson-cavite-branchiale",
+"pdf": "poissons",
+"p": 21,
+"titre": "Cavité branchiale",
+"crop": [
+0.25,
+0.08,
+0.85,
+0.76
+],
+"L": [
+[
+"narine",
+2
+],
+[
+"arc mandibulaire",
+4
+],
+[
+"spiracle",
+5
+],
+[
+"arc hyoïdien",
+6
+],
+[
+"arc branchial",
+7
+],
+[
+"mandibulaire",
+8
+],
+[
+"hyoïdien",
+9
+],
+[
+"fente branchiale",
+10
+],
+[
+"arc branchial",
+[
+11,
+12
+]
+],
+[
+"hémibranchie",
+13
+],
+[
+"branchie",
+14
+],
+[
+"opercule",
+15
+]
+]
+},
+{
+"id": "poisson-branchie",
+"pdf": "poissons",
+"p": 25,
+"titre": "Structure d'une branchie",
+"crop": [
+0.33,
+0.02,
+0.88,
+0.9
+],
+"L": [
+[
+"arc branchial",
+[
+1,
+2
+]
+],
+[
+"a.b. afférente",
+[
+3,
+4
+]
+],
+[
+"cellules piliers",
+5
+],
+[
+"a.b. efférente",
+[
+7,
+8
+]
+],
+[
+"lamelle",
+9
+],
+[
+"cellules respiratoires",
+[
+10,
+11
+]
+],
+[
+"filament",
+12
+],
+[
+"lame basale",
+16
+],
+[
+"cellule pavimenteuse",
+[
+[
+"box",
+0.4557,
+0.655,
+0.13939999999999997,
+0.052999999999999936
+]
+]
+],
+[
+"cellules à mucus",
+[
+[
+"box",
+0.6853,
+0.65,
+0.09109999999999996,
+0.055
+]
+]
+],
+[
+"ionocytes",
+[
+[
+"box",
+0.6076,
+0.685,
+0.09289999999999998,
+0.019999999999999907
+]
+]
+]
+]
+},
+{
+"id": "poisson-ventilation",
+"pdf": "poissons",
+"p": 28,
+"titre": "Ventilation branchiale",
+"crop": [
+0,
+0.1,
+1,
+0.72
+],
+"L": [
+[
+"bouche ouverte",
+3
+],
+[
+"bouche fermée",
+4
+],
+[
+"cavité buccale contractée",
+[
+5,
+6
+]
+],
+[
+"cavité sous-operculaire fermée",
+[
+7,
+8,
+9
+]
+],
+[
+"cavité sous-operculaire ouverte",
+[
+10,
+11,
+12
+]
+]
+]
+},
+{
+"id": "poisson-coeur",
+"pdf": "poissons",
+"p": 32,
+"titre": "Cœur et circulation sanguine",
+"crop": [
+0,
+0.02,
+0.92,
+0.91
+],
+"L": [
+[
+"aorte dorsale",
+1
+],
+[
+"bulbe aortique",
+2
+],
+[
+"oreillette",
+3
+],
+[
+"ventricule",
+4
+],
+[
+"sinus cardiaque",
+[
+5,
+6
+]
+],
+[
+"artères branchiales",
+[
+7,
+8
+]
+],
+[
+"aorte ventrale",
+9
+],
+[
+"veine cardinale commune",
+10
+],
+[
+"tête",
+12
+],
+[
+"branchies",
+13
+],
+[
+"cœur",
+15
+],
+[
+"sang déoxygéné",
+14
+],
+[
+"sang oxygéné",
+20
+]
+]
+},
+{
+"id": "poisson-nageoires",
+"pdf": "poissons",
+"p": 33,
+"src": "ocr",
+"titre": "Les nageoires et leur rôle",
+"crop": [
+0.15,
+0.15,
+1,
+0.84
+],
+"L": [
+[
+"Nageoire dorsale",
+3
+],
+[
+"Nageoire adipeuse",
+8
+],
+[
+"Nageoire caudale",
+12
+],
+[
+"Nageoires pectorales (2)",
+13
+],
+[
+"Nageoire anale",
+14
+],
+[
+"Nageoires pelviennes (2)",
+16
+],
+[
+"Équilibre, stabilisation",
+2
+],
+[
+"propulsion",
+11
+],
+[
+"Équilibre, stabilisation",
+15
+]
+]
+},
+{
+"id": "poisson-peau",
+"pdf": "poissons",
+"p": 39,
+"titre": "La peau (coupe du tégument)",
+"crop": [
+0.15,
+0.03,
+0.98,
+0.95
+],
+"L": [
+[
+"mucus",
+3
+],
+[
+"mucocytes",
+5
+],
+[
+"épithélium = épiderme",
+6
+],
+[
+"couche germinative",
+[
+7,
+8
+]
+],
+[
+"lame basale",
+9
+],
+[
+"c. pigmentaire",
+10
+],
+[
+"derme = tissu conjonctif",
+11
+],
+[
+"t. conjonctif",
+12
+],
+[
+"c.f. écaille",
+13
+],
+[
+"écaille",
+14
+]
+]
+},
+{
+"id": "poisson-anatomie",
+"pdf": "poissons",
+"p": 56,
+"src": "ocr",
+"titre": "Anatomie interne d'un poisson osseux",
+"crop": [
+0.05,
+0.11,
+0.8,
+0.71
+],
+"L": [
+[
+"cerveau",
+2
+],
+[
+"aorte dorsale",
+[
+3,
+[
+"box",
+0.3333,
+0.1625,
+0.0534,
+0.0215
+]
+]
+],
+[
+"vessie natatoire",
+[
+4,
+[
+"box",
+0.47,
+0.1625,
+0.06330000000000002,
+0.0215
+]
+]
+],
+[
+"œsophage",
+[
+[
+"box",
+0.2417,
+0.1625,
+0.08099999999999999,
+0.0215
+]
+]
+],
+[
+"estomac",
+[
+[
+"box",
+0.399,
+0.1625,
+0.062,
+0.0215
+]
+]
+],
+[
+"moelle épinière",
+[
+6,
+7
+]
+],
+[
+"rein",
+8
+],
+[
+"bulbe olfactif",
+[
+9,
+10
+]
+],
+[
+"œil",
+11
+],
+[
+"dent",
+12
+],
+[
+"branchie",
+13
+],
+[
+"cœur",
+14
+],
+[
+"foie",
+15
+],
+[
+"vésicule biliaire",
+[
+16,
+17
+]
+],
+[
+"cæcum pylorique",
+[
+18,
+19
+]
+],
+[
+"intestin",
+[
+[
+"box",
+0.4567,
+0.632,
+0.05059999999999998,
+0.0235
+]
+]
+],
+[
+"gonade",
+[
+[
+"box",
+0.5183,
+0.632,
+0.054400000000000004,
+0.0235
+]
+]
+],
+[
+"anus",
+[
+[
+"box",
+0.5853,
+0.632,
+0.03739999999999999,
+0.0235
+]
+]
+],
+[
+"orifice génital",
+[
+[
+"box",
+0.6247,
+0.632,
+0.04359999999999997,
+0.0235
+],
+21
+]
+],
+[
+"orifice urinaire",
+[
+22,
+23
+]
+]
+]
+},
+{
+"id": "poisson-vessie",
+"pdf": "poissons",
+"p": 61,
+"titre": "Vessie gazeuse : physostome et physocliste",
+"crop": [
+0,
+0.1,
+1,
+0.67
+],
+"L": [
+[
+"physostome",
+2
+],
+[
+"physocliste",
+3
+],
+[
+"vessie gazeuse",
+4
+],
+[
+"œsophage",
+5
+],
+[
+"canal pneumatique",
+6
+]
+]
+},
+{
+"id": "poisson-digestif",
+"pdf": "poissons",
+"p": 68,
+"titre": "Tube digestif",
+"crop": [
+0.18,
+0.3,
+0.78,
+0.7
+],
+"L": [
+[
+"œsophage",
+1
+],
+[
+"caeca pyloriques",
+2
+],
+[
+"intestin",
+3
+],
+[
+"estomac",
+4
+]
+]
+},
+{
+"id": "poisson-enterocyte",
+"pdf": "poissons",
+"p": 74,
+"titre": "Schéma d'un entérocyte",
+"crop": [
+0.05,
+0.12,
+0.62,
+0.7
+],
+"L": [
+[
+"Lumen intestinal",
+1
+],
+[
+"microvillosités",
+2
+],
+[
+"absorption",
+3
+],
+[
+"mitochondries",
+8
+],
+[
+"lame basale",
+9
+],
+[
+"sang",
+10
+]
+]
+},
+{
+"id": "crustace-primitif",
+"pdf": "crust",
+"p": 19,
+"src": "ocr",
+"titre": "Crustacé primitif hypothétique",
+"crop": [
+0,
+0.22,
+1,
+0.88
+],
+"L": [
+[
+"Céphalothorax",
+2
+],
+[
+"Tête ou céphalon",
+3
+],
+[
+"Thorax ou péréion",
+4
+],
+[
+"Abdomen ou pléon",
+15
+],
+[
+"Yeux composés",
+7
+],
+[
+"Œil nauplien",
+8
+],
+[
+"A1",
+9
+],
+[
+"A2",
+10
+],
+[
+"Acron",
+11
+],
+[
+"Carapace",
+12
+],
+[
+"Telson",
+17
+],
+[
+"Anus",
+18
+],
+[
+"Rame caudale (furca)",
+[
+19,
+20
+]
+],
+[
+"Labre",
+21
+],
+[
+"Md",
+22
+],
+[
+"Mx1",
+24
+],
+[
+"Mx2",
+25
+],
+[
+"Pléopodes",
+23
+],
+[
+"Thoracopodes ou péréiopodes",
+[
+27,
+28
+]
+],
+[
+"Pièces buccales",
+26
+],
+[
+"Pattes mâchoires / locomotrices",
+[
+29,
+30,
+31
+]
+],
+[
+"Pattes nageuses",
+32
+]
+]
+},
+{
+"id": "crustace-metamere",
+"pdf": "crust",
+"p": 15,
+"titre": "Coupe transversale d'un métamère",
+"crop": [
+0.05,
+0.29,
+0.98,
+0.71
+],
+"L": [
+[
+"Face dorsale",
+3
+],
+[
+"tergite",
+4
+],
+[
+"Vaisseau dorsal",
+5
+],
+[
+"Tube digestif",
+6
+],
+[
+"pleurite",
+7
+],
+[
+"sternite",
+8
+],
+[
+"Face ventrale",
+9
+],
+[
+"Chaîne nerveuse ventrale",
+[
+10,
+11
+]
+],
+[
+"Hyponeuriens",
+13
+]
+]
+},
+{
+"id": "crustace-appendice",
+"pdf": "crust",
+"p": 16,
+"src": "ocr",
+"titre": "Appendice biramé (nomenclature)",
+"crop": [
+0.08,
+0.26,
+0.96,
+0.86
+],
+"L": [
+[
+"Exite ou épipodite",
+3
+],
+[
+"Exopodite (rame externe)",
+[
+5,
+6
+]
+],
+[
+"Précoxa ou précoxopodite",
+[
+7,
+8
+]
+],
+[
+"Coxa ou coxopodite",
+9
+],
+[
+"Endite",
+10
+],
+[
+"Basis ou basipodite",
+11
+],
+[
+"Ischiopodite",
+12
+],
+[
+"Méropodite",
+13
+],
+[
+"Carpopodite",
+14
+],
+[
+"Propodite",
+15
+],
+[
+"Dactylopodite",
+16
+],
+[
+"Protopodite",
+17
+],
+[
+"Endopodite (rame interne)",
+[
+18,
+19
+]
+]
+]
+},
+{
+"id": "crustace-circulation",
+"pdf": "crust",
+"p": 55,
+"titre": "Appareil circulatoire (schéma simplifié)",
+"crop": [
+0.03,
+0.2,
+0.95,
+0.86
+],
+"L": [
+[
+"Cœur",
+3
+],
+[
+"Sinus péricardique",
+4
+],
+[
+"Système circulatoire ouvert",
+[
+5,
+8
+]
+],
+[
+"Hémolymphe oxygénée",
+[
+10,
+11
+]
+],
+[
+"Branchies",
+12
+],
+[
+"Hémolymphe non oxygénée",
+[
+13,
+14
+]
+],
+[
+"Sinus hémolymphatique",
+[
+15,
+16
+]
+]
+]
+},
+{
+"id": "crustace-cephalothorax",
+"pdf": "crust",
+"p": 59,
+"titre": "Coupe transversale du céphalothorax d'un Décapode",
+"crop": [
+0.03,
+0.19,
+0.98,
+0.92
+],
+"L": [
+[
+"cœur",
+5
+],
+[
+"m. dorsaux",
+6
+],
+[
+"testicule",
+8
+],
+[
+"diaphragme",
+10
+],
+[
+"intestin",
+11
+],
+[
+"hépato-pancréas",
+13
+],
+[
+"m. ventraux",
+15
+],
+[
+"squelette interne",
+17
+],
+[
+"chaîne nerveuse",
+19
+],
+[
+"artère ventrale",
+21
+],
+[
+"branchiostégite",
+4
+],
+[
+"pleurite",
+7
+],
+[
+"épipodite",
+9
+],
+[
+"pleurobranchies",
+12
+],
+[
+"arthrobranchies",
+14
+],
+[
+"podobranchies",
+16
+],
+[
+"mb d'articulation",
+18
+],
+[
+"protopodite (coxopodite)",
+20
+],
+[
+"appendice thoracique",
+22
+]
+]
+},
+{
+"id": "crustace-statocyste",
+"pdf": "crust",
+"p": 73,
+"titre": "Statocyste (organe d'équilibration)",
+"crop": [
+0.03,
+0.22,
+0.5,
+0.9
+],
+"L": [
+[
+"Cellule sensorielle ciliée (mécanorécepteur)",
+[
+3,
+4
+]
+],
+[
+"Axone",
+5
+],
+[
+"Statolithe",
+7
+],
+[
+"Nerf antennaire",
+8
+]
+]
+},
+{
+"id": "crustace-digestif",
+"pdf": "crust",
+"p": 77,
+"titre": "Appareil digestif",
+"crop": [
+0,
+0.19,
+1,
+0.86
+],
+"L": [
+[
+"Moulin gastrique",
+2
+],
+[
+"Poils filtrants",
+3
+],
+[
+"Intestin (moyen + postérieur)",
+[
+6,
+8
+]
+],
+[
+"Anus",
+7
+],
+[
+"Œsophage",
+9
+],
+[
+"Portion cardiaque de l'estomac",
+[
+10,
+11,
+12
+]
+],
+[
+"Portion pylorique de l'estomac",
+[
+13,
+14,
+15
+]
+],
+[
+"Hépatopancréas",
+16
+]
+]
+},
+{
+"id": "crustace-estomac",
+"pdf": "crust",
+"p": 76,
+"titre": "Détail de l'estomac",
+"crop": [
+0.2,
+0.18,
+0.82,
+0.86
+],
+"L": [
+[
+"Moulin gastrique",
+[
+4,
+5
+]
+],
+[
+"Chambre cardiaque",
+[
+2,
+3
+]
+],
+[
+"Ossicule",
+6
+],
+[
+"Ossicule",
+7
+],
+[
+"Chambre pylorique",
+[
+8,
+9
+]
+],
+[
+"Ossicule",
+10
+],
+[
+"Valvule",
+11
+],
+[
+"Intestin moyen",
+12
+],
+[
+"Œsophage",
+13
+]
+]
+},
+{
+"id": "crustace-glande-antennaire",
+"pdf": "crust",
+"p": 80,
+"titre": "Glande antennaire (glande verte)",
+"crop": [
+0.1,
+0.08,
+0.92,
+0.8
+],
+"L": [
+[
+"labyrinthe",
+[
+2,
+3,
+4
+]
+],
+[
+"tube proximal",
+[
+5,
+6,
+7
+]
+],
+[
+"coelomosac",
+[
+8,
+9
+]
+],
+[
+"vessie",
+[
+10,
+12,
+13
+]
+],
+[
+"néphropore",
+11
+],
+[
+"tube distal",
+[
+14,
+15,
+16
+]
+]
+]
+},
+{
+"id": "crustace-genitaux",
+"pdf": "crust",
+"p": 82,
+"src": "ocr",
+"titre": "Appareils génitaux",
+"crop": [
+0.03,
+0.36,
+0.95,
+0.72
+],
+"L": [
+[
+"ovaire",
+4
+],
+[
+"oviducte",
+7
+],
+[
+"3e patte locomotrice",
+[
+8,
+9
+]
+],
+[
+"testicule",
+5
+],
+[
+"canal déférent",
+6
+],
+[
+"5e patte locomotrice",
+[
+10,
+11
+]
+],
+[
+"orifices génitaux ♀",
+[
+12,
+13
+]
+],
+[
+"orifices génitaux ♂",
+[
+14,
+15
+]
+]
+]
+},
+{
+"id": "crustace-tegument",
+"pdf": "crust",
+"p": 96,
+"titre": "Structure du tégument (stade C4)",
+"crop": [
+0.1,
+0.1,
+0.98,
+0.54
+],
+"L": [
+[
+"soie",
+2
+],
+[
+"couches préexuviales",
+3
+],
+[
+"Épicuticule",
+4
+],
+[
+"Exocuticule",
+5
+],
+[
+"couches postexuviales",
+6
+],
+[
+"Mésocuticule",
+7
+],
+[
+"Endocuticule",
+8
+],
+[
+"Épiderme",
+9
+],
+[
+"cellules trichogènes",
+10
+],
+[
+"glande tégumentaire",
+11
+],
+[
+"cellules pigmentaires",
+12
+]
+]
+},
+{
+"id": "crabe-cavite-branchiale",
+"pdf": "crabe",
+"p": 19,
+"titre": "Crabe : cavité branchiale et organisation interne",
+"crop": [
+0.15,
+0.28,
+0.85,
+0.83
+],
+"L": [
+[
+"Hémocœle",
+2
+],
+[
+"Pleurite",
+3
+],
+[
+"Branchiostégite",
+4
+],
+[
+"Pleurobranchie",
+5
+],
+[
+"Arthrobranchie",
+6
+],
+[
+"tergite",
+7
+],
+[
+"cœur",
+8
+],
+[
+"Ostiole",
+9
+],
+[
+"gonade",
+10
+],
+[
+"Hépatopancréas",
+11
+],
+[
+"Tube digestif",
+12
+],
+[
+"Podobranchie",
+13
+],
+[
+"Articulation",
+14
+],
+[
+"Système nerveux",
+15
+],
+[
+"Protopodite",
+16
+],
+[
+"Artère ventrale",
+17
+],
+[
+"sternite",
+18
+]
+]
+},
+{
+"id": "crabe-interne",
+"pdf": "crabe",
+"p": 20,
+"titre": "Crabe : organisation interne et appareils génitaux",
+"crop": [
+0.15,
+0.14,
+0.95,
+0.88
+],
+"L": [
+[
+"Estomac",
+2
+],
+[
+"Hépatopancréas",
+3
+],
+[
+"Branchies",
+4
+],
+[
+"Ovaire (lobe antérieur)",
+5
+],
+[
+"Poche copulatrice",
+6
+],
+[
+"Oviducte + orifice génital",
+7
+],
+[
+"Testicule",
+8
+],
+[
+"Estomac",
+9
+],
+[
+"Hépatopancréas",
+10
+],
+[
+"Spermiducte",
+11
+],
+[
+"Branchies",
+12
+],
+[
+"Canal déférent",
+14
+]
+]
+},
+{
+"id": "crabe-dissection",
+"pdf": "crabe",
+"p": 21,
+"titre": "Crabe : dissection (mâle et femelle)",
+"crop": [
+0.03,
+0.08,
+0.99,
+0.93
+],
+"L": [
+[
+"Spermiducte",
+1
+],
+[
+"Ovaire",
+2
+],
+[
+"Testicule",
+3
+],
+[
+"Oviducte",
+4
+],
+[
+"Hépatopancréas",
+[
+5,
+6
+]
+],
+[
+"Estomac",
+7
+],
+[
+"Branchies",
+8
+],
+[
+"Cœur (ostioles)",
+[
+9,
+10
+]
+]
+]
+},
+{
+"id": "crabe-appendice",
+"pdf": "crabe",
+"p": 9,
+"titre": "Crabe : appendice primitif biramé",
+"crop": [
+0.1,
+0.1,
+0.92,
+0.85
+],
+"L": [
+[
+"Dactylopodite",
+2
+],
+[
+"Propodite",
+3
+],
+[
+"Endopodite",
+4
+],
+[
+"Exopodite",
+5
+],
+[
+"Carpopodite",
+6
+],
+[
+"Méropodite",
+7
+],
+[
+"Ischiopodite",
+10
+],
+[
+"Épipodites",
+11
+],
+[
+"branchies",
+12
+],
+[
+"Basipodite",
+13
+],
+[
+"Protopodite",
+14
+],
+[
+"Coxopodite",
+15
+],
+[
+"Endite",
+16
+],
+[
+"Précoxopodite",
+17
+]
+]
+},
+{
+"id": "repro-axe-hormonal",
+"pdf": "repro",
+"p": 5,
+"titre": "Contrôle hormonal de la reproduction",
+"crop": [
+0,
+0,
+1,
+0.96
+],
+"L": [
+[
+"Environnement",
+6
+],
+[
+"cerveau",
+8
+],
+[
+"hypothalamus",
+9
+],
+[
+"Neurohormone : GnRH",
+[
+10,
+11
+]
+],
+[
+"hypophyse",
+16
+],
+[
+"Hormones gonadotropes : FSH et LH",
+[
+13,
+14,
+15
+]
+],
+[
+"Circulation sanguine",
+[
+17,
+18
+]
+],
+[
+"17 β œstradiol",
+20
+],
+[
+"foie",
+21
+],
+[
+"gonades",
+22
+],
+[
+"Vitellogénine",
+23
+],
+[
+"17 β œstradiol ou testostérone",
+[
+30,
+31
+]
+],
+[
+"gamètes",
+32
+]
+]
+},
+{
+"id": "repro-gonades",
+"pdf": "repro",
+"p": 7,
+"titre": "Gonades et gonoductes",
+"crop": [
+0,
+0.05,
+1,
+0.88
+],
+"L": [
+[
+"Gonadogenèse",
+2
+],
+[
+"gonades",
+3
+],
+[
+"Testicules",
+4
+],
+[
+"Spermatogenèse",
+6
+],
+[
+"gamètes",
+9
+],
+[
+"Ovaires",
+10
+],
+[
+"Ovogenèse",
+12
+],
+[
+"gonoductes",
+15
+],
+[
+"oviducte",
+16
+],
+[
+"spermiducte",
+17
+],
+[
+"canal déférent",
+18
+],
+[
+"orifice génital",
+20
+]
+]
+},
+{
+"id": "repro-gametogenese",
+"pdf": "repro",
+"p": 9,
+"titre": "Gamétogenèse",
+"crop": [
+0,
+0,
+1,
+0.99
+],
+"L": [
+[
+"Ovogonies",
+4
+],
+[
+"Spermatogonies",
+6
+],
+[
+"Ovocytes",
+7
+],
+[
+"Spermatocytes",
+8
+],
+[
+"Ovotides",
+9
+],
+[
+"Spermatides",
+[
+[
+12,
+0,
+11
+]
+]
+],
+[
+"spermatozoïdes",
+[
+[
+12,
+15,
+29
+]
+]
+]
+]
+},
+{
+"id": "repro-cycle-loup",
+"pdf": "repro",
+"p": 37,
+"titre": "Cycle biologique du loup (bar)",
+"crop": [
+0,
+0.1,
+0.47,
+0.97
+],
+"L": [
+[
+"0,1 ‰",
+1
+],
+[
+"Rivière",
+2
+],
+[
+"Estuaires",
+8
+],
+[
+"Lagunes",
+9
+],
+[
+"2-45 ‰",
+10
+],
+[
+"Côtes",
+11
+],
+[
+"Juvéniles",
+12
+],
+[
+"Adultes",
+13
+],
+[
+"Larves",
+16
+],
+[
+"Juvéniles",
+17
+],
+[
+"Adultes",
+18
+],
+[
+"35 ‰",
+20
+],
+[
+"Œufs",
+21
+],
+[
+"Prélarves",
+22
+],
+[
+"Larves",
+23
+],
+[
+"Mer",
+24
+]
+]
+}
+]

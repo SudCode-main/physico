@@ -7,6 +7,7 @@ require("./exos.js");
 require("./biogestion.js");
 require("./fonctions.js");
 require("./parcoeur.js");
+require("./schemas.js");
 const ref = require("./reference.json");
 const { liste, construire } = window.EXOS;
 let err = 0;
@@ -57,6 +58,11 @@ const interdits = new RegExp("\\b(sim" + "ple|vr" + "ai)\\b", "i"); // découpé
 for (const n of window.PARCOEUR) { if (!window.COURS.some(c => c.id === n.r)) ko(`par cœur ${n.id} : rappel inconnu`);
   for (const q of n.q) { if (q.t === "qcm" && !(q.opts?.length > q.bon)) ko(`par cœur ${q.id} : QCM incomplet`);
     if (q.t === "num") for (let k = 0; k < 200; k++) { const x = q.gen(); if (!isFinite(x.v) || /undefined|NaN/.test(JSON.stringify(x))) ko(`par cœur ${q.id} : ${JSON.stringify(x)}`); } } }
-for (const fic of ["exos.js", "cours.js", "app.js", "biogestion.js", "fonctions.js", "parcoeur.js"]) if (interdits.test(require("fs").readFileSync(fic, "utf8"))) ko("mot interdit dans " + fic);
+// 5. schémas : image présente, cases dans l'image, légendes non vides
+const fs = require("fs");
+for (const x of window.SCHEMAS) { if (!fs.existsSync(x.img)) ko(`schéma ${x.id} : image absente`);
+  if (!["poissons", "crustaces", "repro"].includes(x.mat)) ko(`schéma ${x.id} : matière ${x.mat}`);
+  for (const l of x.l) if (!l.t.trim() || [l.x, l.y, l.w, l.h].some(v => !(v >= 0 && v <= 1)) || l.x + l.w > 1.001 || l.y + l.h > 1.001) ko(`schéma ${x.id} : case « ${l.t} »`); }
+for (const fic of ["schemas.js", "exos.js", "cours.js", "app.js", "biogestion.js", "fonctions.js", "parcoeur.js"]) if (interdits.test(require("fs").readFileSync(fic, "utf8"))) ko("mot interdit dans " + fic);
 console.log(err ? `${err} erreur(s)` : `OK : physico ${liste.length} exercices, biogestion ${BG.exos.liste.length} exercices, ${window.FONCTIONS.length} fonctions, 300 variantes chacun`);
 process.exit(err ? 1 : 0);

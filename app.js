@@ -14,6 +14,7 @@ const hote = (() => { try { return window.parent !== window && window.parent.PLO
 const S = hote ? hote.lire() : JSON.parse(localStorage.getItem(CLE) || "{}");
 if (S.g || S.ex) { S.physico = { g: S.g || S.ex, auto: S.auto || {} }; delete S.g; delete S.ex; delete S.auto; } // ancien format : physico seul
 ORDRE.forEach(k => { S[k] ||= {}; S[k].g ||= {}; S[k].auto ||= {}; S[k].f ||= {}; if (MAT[k].coeur) S[k].pc ||= {}; }); // pc : par cœur, { id question : { ok, ko, der } }
+S.sch ||= {}; // schémas à compléter : { id : { n essais, der bonnes au dernier essai, best, d } }
 const elaguer = () => ORDRE.forEach(k => { // on ne garde que ce qui a été commencé
   for (const [c, v] of Object.entries(S[k].g)) if (!v.i && !v.pas.length) delete S[k].g[c];
   for (const [c, v] of Object.entries(S[k].auto)) if (!v.graine && !v.hist.length) delete S[k].auto[c];
@@ -79,6 +80,7 @@ function route() {
   let [page = "", a = "", b = "", c = ""] = location.hash.replace(/^#\/?/, "").split("/");
   if (["exo", "seul", "cours"].includes(page)) [page, a, b, c] = ["physico", page, a, b]; // anciens liens
   if (page === "fonctions") return vFonctions;
+  if (page === "schemas") return () => { const x = SCH.find(s => s.id === a); if (sc?.x !== x) sc = null; x ? vSchema(x) : vSchemas(); };
   if (!MAT[page]) return vAccueil;
   m = page;
   const n = +b;
@@ -110,6 +112,7 @@ function vAccueil() {
     <div class="liste">${ORDRE.map((k, i) => { const b = bilan(k);
       return `<a class="ligne matiere press grow enter" style="--i:${i + 3}" href="#/${k}"><span><b>${MAT[k].titre}</b><span class="barre"><i style="width:${b.seuls / b.total * 100}%"></i></span></span><span class="etat">${b.seuls} sur ${b.total} réussis seul · ${b.finis} faits en guidé${faibles(k).length ? ` · ${faibles(k).length} points faibles` : ""}</span></a>`; }).join("")}
       <a class="ligne matiere press grow enter" style="--i:5" href="#/fonctions"><span><b>Fonctions</b><span class="muted petit">Les formules mères des deux matières : à quoi elles servent, leurs valeurs, quand les réutiliser.</span></span><span class="etat">${window.FONCTIONS.length} formules</span></a>
+      <a class="ligne matiere press grow enter" style="--i:6" href="#/schemas"><span><b>Schémas à compléter</b><span class="barre"><i style="width:${SCH.filter(scReussi).length / SCH.length * 100}%"></i></span><span class="muted petit">Biologie des poissons, des crustacés, reproduction : les schémas des diaporamas, légendes cachées.</span></span><span class="etat">${SCH.filter(scReussi).length} sur ${SCH.length} sans faute</span></a>
     </div>
   </main>`;
 }
@@ -207,6 +210,59 @@ function vFonctions() {
       </section>`).join("")}</div>`).join("")}
   </main>`;
 }
+
+// ---------- schémas à compléter ----------
+const SCH = window.SCHEMAS || [];
+const GROUPES = { poissons: "Biologie des poissons", crustaces: "Biologie des crustacés", repro: "Reproduction et chronomorphologie" };
+const melanger = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+const scReussi = x => S.sch[x.id]?.der === x.l.length;
+const ouDiapo = x => `${x.src.endsWith(".pdf") ? "page" : "diapo"} ${x.diapo}`;
+let sc = null; // schéma affiché : { x, banque : mots mélangés, pl[i] : mot posé (indice banque), sel : case choisie, verif, montre, vu }
+function vSchemas() {
+  const fait = SCH.filter(scReussi).length, suiv = SCH.find(x => !scReussi(x));
+  let k = 0;
+  app.innerHTML = `<main>
+    <a class="btn lien retour press grow" href="#/">Toutes les matières</a>
+    <header class="tete">
+      <h1 class="reveal">Schémas à compléter</h1>
+      <p class="muted enter" style="--i:1">Les schémas légendés des diaporamas, avec les légendes cachées. Touche une case, puis le mot qui va dedans. Vérifie, et refais jusqu'au sans-faute.</p>
+      <div class="barre enter" style="--i:2" role="progressbar" aria-label="Schémas réussis sans faute" aria-valuenow="${fait}" aria-valuemax="${SCH.length}"><i style="width:${fait / SCH.length * 100}%"></i></div>
+      <p class="muted num enter" style="--i:2">${fait} sur ${SCH.length} réussis sans faute</p>
+    </header>
+    ${suiv ? `<a class="btn primaire reprendre press grow enter" style="--i:3" href="#/schemas/${suiv.id}">${S.sch[suiv.id] ? "Refaire" : "Commencer"} : ${suiv.titre}</a>` : ""}
+    ${Object.entries(GROUPES).map(([g, t]) => `<h2>${t}</h2><div class="liste">${SCH.filter(x => x.mat === g).map(x => { const s = S.sch[x.id];
+      return `<a class="ligne press grow enter ${scReussi(x) ? "seul" : s ? "fini" : ""}" style="--i:${Math.min(k++, 12)}" href="#/schemas/${x.id}"><span class="n">${x.l.length}</span><span>${x.titre}</span><span class="etat">${scReussi(x) ? "Sans faute" : s ? `${s.der} sur ${x.l.length} au dernier essai` : "À faire"}</span></a>`; }).join("")}</div>`).join("")}
+    <p class="source">Sources : diaporamas de Biologie des poissons (CLN), Crustacés et Dissection du crabe (E. Sniecinski), Reproduction et développement (H. Rosselle). Légendes reprises telles quelles, abréviations comprises.</p>
+  </main>`;
+}
+function vSchema(x) {
+  sc ||= { x, banque: melanger(x.l.map(l => l.t)), pl: x.l.map(() => null), sel: 0 };
+  const n = x.l.length, pris = new Set(sc.pl.filter(v => v !== null)), an = sc.vu ? "" : "enter";
+  const juste = i => sc.pl[i] !== null && sc.banque[sc.pl[i]] === x.l[i].t, bons = x.l.filter((l, i) => juste(i)).length;
+  const suiv = SCH[SCH.indexOf(x) + 1];
+  app.innerHTML = `<main class="large">
+    <a class="btn lien retour press grow" href="#/schemas">Schémas à compléter</a>
+    <p class="fil">${GROUPES[x.mat]} · ${ouDiapo(x)} · ${n} légendes</p>
+    <h1 class="${sc.vu ? "" : "reveal"}">${x.titre}</h1>
+    <div class="schema-cadre ${an}" style="--i:1"><div class="schema" style="aspect-ratio:${x.r}">
+      <img src="${x.img}" alt="${x.titre}, légendes cachées">
+      ${x.l.map((l, i) => { const v = sc.pl[i], corr = sc.montre && !juste(i), mot = corr ? l.t : v !== null ? sc.banque[v] : "";
+        const cl = sc.verif ? (juste(i) ? "juste" : corr ? "corrige" : "faux ko") : i === sc.sel ? "choisi" : "";
+        return `<button class="trou ${cl} ${mot ? "rempli" : ""}" style="left:${l.x * 100}%;top:${l.y * 100}%;width:${l.w * 100}%;height:${l.h * 100}%" data-a="sc-trou" data-i="${i}" aria-label="Case ${i + 1}${mot ? ` : ${mot}` : ", vide"}" title="${mot}">${mot || i + 1}</button>`; }).join("")}
+    </div></div>
+    ${sc.verif ? `<div class="bravo enter ${bons === n ? "ok" : ""}"><h2>${bons} sur ${n}</h2>
+        <p class="muted">${bons === n ? "Sans faute." : sc.montre ? "Les bonnes légendes sont affichées à la place des fausses. Relis-les, puis refais le schéma." : "Les cases en rouge sont fausses."}</p>
+        ${bons === n ? (suiv ? `<a class="btn primaire press grow" href="#/schemas/${suiv.id}">Schéma suivant</a>` : `<a class="btn primaire press grow" href="#/schemas">Retour aux schémas</a>`)
+          : sc.montre ? `<button class="btn primaire press grow" data-a="sc-refaire">Refaire ce schéma</button>` : `<button class="btn primaire press grow" data-a="sc-montrer">Montrer les bonnes réponses</button>`}
+        ${bons === n ? `<button class="btn press grow" data-a="sc-refaire">Refaire ce schéma</button>` : sc.montre ? "" : `<button class="btn press grow" data-a="sc-refaire">Refaire sans regarder</button>`}</div>`
+    : `<p class="muted consigne">Case ${sc.sel + 1} choisie : touche le mot qui va dedans. Touche une case remplie pour la changer, deux fois pour la vider.</p>
+       <div class="banque ${an}" style="--i:2">${sc.banque.map((t, j) => `<button class="btn press grow" data-a="sc-mot" data-j="${j}" ${pris.has(j) ? "disabled" : ""}>${t}</button>`).join("")}</div>
+       <button class="btn primaire reprendre press grow" data-a="sc-verif" ${pris.size ? "" : "disabled"}>Vérifier${pris.size < n ? ` (${pris.size} sur ${n} remplies)` : ""}</button>`}
+    <p class="source">Source : ${x.src}, ${ouDiapo(x)}.</p>
+  </main>`;
+  sc.vu = true;
+}
+function majSchema(anime) { const y = scrollY; anime ? vt(() => { vSchema(sc.x); scrollTo(0, y); }) : (vSchema(sc.x), scrollTo(0, y)); }
 
 // ---------- points faibles ----------
 function vFaibles() {
@@ -507,6 +563,15 @@ app.addEventListener("click", ev => {
     if (a === "pc-qcm") return noterPc(q, +b.dataset.i === q.bon);
     if (a === "pc-suite") { rec.i++; rec.rep = null; rec.vu = false; return vt(() => { vRec(); scrollTo(0, 0); }); }
     if (a === "pc-encore") { ev.preventDefault(); rec = session(rec.id); return vt(() => { vRec(); scrollTo(0, 0); }); }
+    return; }
+  if (a.startsWith("sc-") && sc) { const x = sc.x;
+    if (a === "sc-trou") { if (sc.verif) return; const i = +b.dataset.i; if (sc.sel === i) sc.pl[i] = null; sc.sel = i; return majSchema(); }
+    if (a === "sc-mot") { sc.pl[sc.sel] = +b.dataset.j; const vide = sc.pl.map((p, i) => i).filter(i => sc.pl[i] === null);
+      sc.sel = vide.find(i => i > sc.sel) ?? vide[0] ?? sc.sel; return majSchema(); }
+    if (a === "sc-verif") { sc.verif = true; const bons = x.l.filter((l, i) => sc.pl[i] !== null && sc.banque[sc.pl[i]] === l.t).length;
+      const s = (S.sch[x.id] ||= { n: 0, best: 0 }); s.n++; s.der = bons; s.best = Math.max(s.best, bons); s.d = jour(); sauver(); return majSchema(true); }
+    if (a === "sc-montrer") { sc.montre = true; return majSchema(true); }
+    if (a === "sc-refaire") { sc = null; return vt(() => { vSchema(x); scrollTo(0, 0); }); }
     return; }
   if (a === "ancre") { ev.preventDefault(); return document.querySelector(b.getAttribute("href"))?.scrollIntoView({ behavior: "smooth" }); }
   if (!e) return;
