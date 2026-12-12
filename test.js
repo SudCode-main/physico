@@ -6,6 +6,7 @@ require("./cours.js");
 require("./exos.js");
 require("./biogestion.js");
 require("./fonctions.js");
+require("./parcoeur.js");
 const ref = require("./reference.json");
 const { liste, construire } = window.EXOS;
 let err = 0;
@@ -52,6 +53,10 @@ for (const { n } of BG.exos.liste) {
 }
 for (const x of window.FONCTIONS) if (!(x.m === "biogestion" ? COURS_BG : window.COURS.map(c => c.id)).includes(x.r)) ko(`fonction « ${x.nom} » : rappel inconnu ${x.r}`);
 const interdits = new RegExp("\\b(sim" + "ple|vr" + "ai)\\b", "i"); // découpé pour ne pas se signaler lui-même
-for (const fic of ["exos.js", "cours.js", "app.js", "biogestion.js", "fonctions.js"]) if (interdits.test(require("fs").readFileSync(fic, "utf8"))) ko("mot interdit dans " + fic);
+// 4. par cœur : QCM complets, calculs finis, rappels connus
+for (const n of window.PARCOEUR) { if (!window.COURS.some(c => c.id === n.r)) ko(`par cœur ${n.id} : rappel inconnu`);
+  for (const q of n.q) { if (q.t === "qcm" && !(q.opts?.length > q.bon)) ko(`par cœur ${q.id} : QCM incomplet`);
+    if (q.t === "num") for (let k = 0; k < 200; k++) { const x = q.gen(); if (!isFinite(x.v) || /undefined|NaN/.test(JSON.stringify(x))) ko(`par cœur ${q.id} : ${JSON.stringify(x)}`); } } }
+for (const fic of ["exos.js", "cours.js", "app.js", "biogestion.js", "fonctions.js", "parcoeur.js"]) if (interdits.test(require("fs").readFileSync(fic, "utf8"))) ko("mot interdit dans " + fic);
 console.log(err ? `${err} erreur(s)` : `OK : physico ${liste.length} exercices, biogestion ${BG.exos.liste.length} exercices, ${window.FONCTIONS.length} fonctions, 300 variantes chacun`);
 process.exit(err ? 1 : 0);

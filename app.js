@@ -5,7 +5,7 @@
 (() => {
 "use strict";
 const MAT = window.MATIERES;
-MAT.physico = { titre: "Physico-chimie de l'eau", sous: "Les 40 exercices du TD 2026 de W. Balmer.", cours: window.COURS, exos: window.EXOS,
+MAT.physico = { titre: "Physico-chimie de l'eau", sous: "Les 40 exercices du TD 2026 de W. Balmer.", cours: window.COURS, exos: window.EXOS, coeur: window.PARCOEUR,
   source: "Sources : supports de W. Balmer (Notions fondamentales de chimie, Gestion des paramètres physico-chimiques, Gaz dissous) et TD physico-chimie de l'eau 2026. Les TD n'ont pas de corrigé officiel : corrections faites avec les formules du cours, les points hors supports sont marqués « à vérifier »." };
 const ORDRE = ["physico", "biogestion"];
 const app = document.getElementById("app"), tiroir = document.getElementById("tiroir");
@@ -13,7 +13,7 @@ const CLE = "physico-ts3a";
 const hote = (() => { try { return window.parent !== window && window.parent.PLONGEE_TD || null; } catch { return null; } })();
 const S = hote ? hote.lire() : JSON.parse(localStorage.getItem(CLE) || "{}");
 if (S.g || S.ex) { S.physico = { g: S.g || S.ex, auto: S.auto || {} }; delete S.g; delete S.ex; delete S.auto; } // ancien format : physico seul
-ORDRE.forEach(k => { S[k] ||= {}; S[k].g ||= {}; S[k].auto ||= {}; S[k].f ||= {}; });
+ORDRE.forEach(k => { S[k] ||= {}; S[k].g ||= {}; S[k].auto ||= {}; S[k].f ||= {}; if (MAT[k].coeur) S[k].pc ||= {}; }); // pc : par cœur, { id question : { ok, ko, der } }
 const elaguer = () => ORDRE.forEach(k => { // on ne garde que ce qui a été commencé
   for (const [c, v] of Object.entries(S[k].g)) if (!v.i && !v.pas.length) delete S[k].g[c];
   for (const [c, v] of Object.entries(S[k].auto)) if (!v.graine && !v.hist.length) delete S[k].auto[c];
@@ -86,6 +86,8 @@ function route() {
   if (a === "seul" && nbEtapes(n)) return () => { preparerSeul(n); vSeul(n); };
   if (a === "cours" && coursDe(b)) return () => vCours(coursDe(b));
   if (a === "faibles") return vFaibles;
+  if (a === "coeur" && X().coeur) return vCoeur;
+  if (a === "reciter" && X().coeur) return () => { rec = session(b); vRec(); };
   if (a === "faible" && S[m].f[`${b}:${c}`]) return () => { const x = S[m].f[`${b}:${c}`]; if (x.vu) { x.eg = 0; delete x.vu; } vFaible(x); }; // revenu : nouvelles valeurs
   return vMatiere;
 }
@@ -136,6 +138,7 @@ function vMatiere() {
     </header>
     ${prim ? `<a class="btn primaire reprendre press grow enter" style="--i:3" href="${prim[0]}">${prim[1]}</a>` : ""}
     ${faibles().length ? `<a class="ligne matiere press grow enter" style="--i:3;margin-top:16px" href="${base()}/faibles"><span><b>Vos points faibles</b><span class="muted petit">Les étapes ratées, avec ta réponse, la bonne et la raison de l'erreur. À retravailler avec d'autres valeurs.</span></span><span class="etat">${faibles().length} étape${faibles().length > 1 ? "s" : ""}</span></a>` : ""}
+    ${X().coeur ? `<a class="ligne matiere press grow enter" style="--i:3;margin-top:8px" href="${base()}/coeur"><span><b>Par cœur</b><span class="muted petit">Les notions à savoir sans réfléchir : fiches, cartes, QCM du quiz et petits calculs.</span></span><span class="etat">${sues().length} sur ${toutes().length} sues</span></a>` : ""}
     ${refaire.length ? `<h2 class="enter" style="--i:4">À refaire seul</h2>
       <p class="muted">Faits avec aide ou pas encore réussis seul. Chaque essai revient avec de nouvelles valeurs.</p>
       <div class="liste" style="margin-top:16px">${refaire.map(e => ligneExo(e, `${base()}/seul/${e.n}`, dernierSeul(e.n) ? "Raté au dernier essai" : "Jamais fait seul", "", k++)).join("")}</div>` : ""}
@@ -273,6 +276,78 @@ function finFaible(bon, msg) {
   sauver(); const y = scrollY; vFaible(fx); scrollTo(0, y);
 }
 
+// ---------- par cœur ----------
+const toutes = () => X().coeur.flatMap(n => n.q.map(q => ({ ...q, notion: n })));
+const sues = () => toutes().filter(q => S[m].pc[q.id]?.der);
+let rec = null; // séance de récitation : { liste, i, rep, bons }
+function session(id) { // jamais vues d'abord, puis ratées, puis les autres ; 10 questions (toute la notion si on en choisit une)
+  const pool = toutes().filter(q => !id || q.notion.id === id), rang = q => { const x = S[m].pc[q.id]; return !x ? 0 : !x.der ? 1 : 2 + x.ok; };
+  const liste = pool.map(q => [rang(q), Math.random(), q]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, id ? pool.length : 10)
+    .map(([, , q]) => q.t === "num" ? { ...q, ...q.gen() } : q).sort(() => Math.random() - 0.5);
+  return { id, liste, i: 0, rep: null, bons: 0, rates: [] };
+}
+function noterPc(q, ok) {
+  const x = (S[m].pc[q.id] ||= { ok: 0, ko: 0 }); x[ok ? "ok" : "ko"]++; x.der = ok; x.d = jour();
+  rec.rep = { ok }; if (ok) rec.bons++; else rec.rates.push(q); sauver(); const y = scrollY; vRec(); scrollTo(0, y);
+}
+const ficheHtml = h => h.replaceAll("<table>", '<div class="tableau fiche"><table>').replaceAll("</table>", "</table></div>");
+function vCoeur() {
+  const N = X().coeur, tot = toutes().length, su = sues().length;
+  app.innerHTML = `<main>
+    <a class="btn lien retour press grow" href="${base()}">${X().titre}</a>
+    <header class="tete">
+      <h1 class="reveal">Par cœur</h1>
+      <p class="muted enter" style="--i:1">Les notions à savoir sans réfléchir. Apprends la fiche, puis récite : cartes, QCM du quiz Plongée et petits calculs avec des valeurs à chaque fois nouvelles.</p>
+      <div class="barre enter" style="--i:2" role="progressbar" aria-label="Questions sues" aria-valuenow="${su}" aria-valuemax="${tot}"><i style="width:${su / tot * 100}%"></i></div>
+      <p class="muted num enter" style="--i:2">${su} sur ${tot} questions sues au dernier essai</p>
+    </header>
+    <a class="btn primaire reprendre press grow enter" style="--i:3" href="${base()}/reciter">Réciter 10 questions, les moins sues d'abord</a>
+    ${N.map((n, i) => { const qs = n.q.length, ok = n.q.filter(q => S[m].pc[q.id]?.der).length;
+      return `<section class="bloc enter" style="--i:${Math.min(i + 4, 12)}">
+        <h3>${n.titre}</h3>
+        <p class="muted petit">${ok} sur ${qs} sues · ${n.src}</p>
+        <details><summary class="btn lien press">Apprendre la fiche</summary><div class="fiche">${ficheHtml(n.fiche)}</div></details>
+        <div class="aides"><a class="btn press grow" href="${base()}/reciter/${n.id}">Réciter cette notion</a>
+          <button class="btn press grow" data-a="rappel" data-r="${n.r}">Rappel : ${coursDe(n.r).titre}</button>
+          ${n.td.map(t => `<a class="btn lien press grow" href="${base()}/exo/${t}">TD ${t}</a>`).join("")}</div>
+      </section>`; }).join("")}
+    <p class="source">Sources : W. Balmer, « Gestion des paramètres physico-chimiques de l'eau en aquaculture » (pages du PDF) et « Cours Gaz Dissous 2026-2027 » (numéros de diapo). QCM repris du quiz de Plongée.</p>
+  </main>`;
+}
+function vRec() {
+  const R = rec, n = R.liste.length;
+  if (!n) { app.innerHTML = `<main><a class="btn lien retour press grow" href="${base()}/coeur">Par cœur</a><p>Aucune question.</p></main>`; return; }
+  if (R.i >= n) {
+    app.innerHTML = `<main><a class="btn lien retour press grow" href="${base()}/coeur">Par cœur</a>
+      <div class="bravo enter ${R.bons === n ? "ok" : ""}"><h2>${R.bons} sur ${n}</h2>
+        <p class="muted">${R.rates.length ? "À revoir : elles reviendront en premier à la prochaine récitation." : "Tout est su. Les questions reviendront moins souvent."}</p>
+        ${R.rates.length ? `<ul class="rates">${[...new Map(R.rates.map(q => [q.notion.id, q.notion])).values()].map(x => `<li>${x.titre}</li>`).join("")}</ul>` : ""}
+        <a class="btn primaire press grow" href="${base()}/reciter${R.id ? "/" + R.id : ""}" data-a="pc-encore">Réciter encore</a>
+        <a class="btn press grow" href="${base()}/coeur">Revoir les fiches</a></div></main>`;
+    return;
+  }
+  const q = R.liste[R.i], rep = R.rep;
+  let corps = "";
+  if (q.t === "carte") corps = !R.vu ? `<div class="saisie"><button class="btn primaire press grow" style="flex:1" data-a="pc-voir">Voir la réponse</button></div>`
+    : `<div class="correction enter">${q.r}</div>${rep ? "" : `<div class="saisie"><button class="btn primaire press grow" style="flex:1" data-a="pc-su">Je savais</button><button class="btn press grow" style="flex:1" data-a="pc-pas">À revoir</button></div>`}`;
+  if (q.t === "qcm") corps = `<div class="choix">${q.opts.map((o, j) => `<button class="btn press grow ${rep && j === q.bon ? "option choisie" : ""}" data-a="pc-qcm" data-i="${j}" ${rep ? "disabled" : ""}>${o}</button>`).join("")}</div>
+    ${rep ? `<div class="correction enter">${q.expl.replaceAll("\n", "<br>")}</div>` : ""}`;
+  if (q.t === "num") corps = rep ? `<div class="correction enter">${q.cor}</div>` : `<form class="saisie" data-f="pc"><label class="champ" for="rep"><input id="rep" inputmode="decimal" autocomplete="off" placeholder="Ta réponse" aria-label="${q.q}"><span class="u">${q.u}</span></label><button class="btn primaire press grow">Vérifier</button></form>`;
+  app.innerHTML = `<main>
+    <a class="btn lien retour press grow" href="${base()}/coeur">Par cœur</a>
+    <p class="fil">Question ${R.i + 1} sur ${n} · ${q.notion.titre}${q.de ? ` · ${q.de}` : ""}</p>
+    <div class="barre"><i style="width:${R.i / n * 100}%"></i></div>
+    <div class="etapes"><div class="etape enter" style="--i:1" id="courante">
+      <p class="q"><b>${q.q}</b></p>
+      ${corps}
+      ${rep ? `<p class="retour-msg ${rep.ok ? "ok" : "mauvais ko"}" role="status">${rep.ok ? "Su." : rep.msg || "À revoir : relis la réponse."}</p>
+        <div class="saisie"><button class="btn primaire press grow" style="flex:1" data-a="pc-suite">${R.i + 1 < n ? "Question suivante" : "Voir le bilan"}</button></div>` : ""}
+      ${rep && !rep.ok ? `<p class="note">Source : ${q.notion.src}.</p>` : ""}
+    </div></div>
+  </main>`;
+  app.querySelector("#rep, [data-a=pc-suite], [data-a=pc-voir]")?.focus({ preventScroll: true });
+}
+
 // ---------- exercice guidé ----------
 let courant = null; // exercice affiché (construit avec sa graine)
 function vExo(e) {
@@ -386,6 +461,8 @@ function noterSeul(n, ok) {
 // ---------- actions ----------
 app.addEventListener("submit", ev => {
   ev.preventDefault();
+  if (ev.target.dataset.f === "pc") { const q = rec.liste[rec.i], brut = document.getElementById("rep").value, x = lireNombre(brut);
+    if (isNaN(x)) return; const ok = juste(x, { v: q.v, alt: [], tol: 0.02 }); noterPc(q, ok); if (!ok) { rec.rep.msg = `${brut} : ${conseil(x, { v: q.v })}`; vRec(); } return; }
   const e = courant; if (!e) return;
   if (ev.target.dataset.f === "seul") return verifierSeul(e, ev.target);
   if (ev.target.dataset.f === "faible") { const et = e.etapes[fx.k], brut = document.getElementById("rep").value, x = lireNombre(brut); ui.val = brut;
@@ -424,6 +501,13 @@ app.addEventListener("click", ev => {
   const b = ev.target.closest("[data-a]"); if (!b) return;
   const a = b.dataset.a, e = courant;
   if (a === "rappel") return ouvrirTiroir(b.dataset.r, b.dataset.m || m);
+  if (a.startsWith("pc-") && rec) { const q = rec.liste[rec.i];
+    if (a === "pc-voir") { rec.vu = true; return vRec(); }
+    if (a === "pc-su" || a === "pc-pas") return noterPc(q, a === "pc-su");
+    if (a === "pc-qcm") return noterPc(q, +b.dataset.i === q.bon);
+    if (a === "pc-suite") { rec.i++; rec.rep = null; rec.vu = false; return vt(() => { vRec(); scrollTo(0, 0); }); }
+    if (a === "pc-encore") { ev.preventDefault(); rec = session(rec.id); return vt(() => { vRec(); scrollTo(0, 0); }); }
+    return; }
   if (a === "ancre") { ev.preventDefault(); return document.querySelector(b.getAttribute("href"))?.scrollIntoView({ behavior: "smooth" }); }
   if (!e) return;
   if (a === "fchoix") { const et = e.etapes[fx.k], bon = +b.dataset.i === et.bon;

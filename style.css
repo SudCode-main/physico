@@ -134,3 +134,8 @@ sub, sup { font-size: .72em; }
 details > summary { list-style: none; cursor: pointer; margin-top: 16px; }
 details > summary::-webkit-details-marker { display: none; }
 .retour-msg.ok { color: var(--contre); }
+.fiche { margin-top: 16px; }
+.fiche ul, .fiche ol { padding-left: 24px; display: flex; flex-direction: column; gap: 8px; margin: 16px 0; }
+.fiche p + p, .fiche .formule { margin-top: 16px; }
+.tableau.fiche td, .tableau.fiche th { white-space: normal; text-align: left; }
+.rates { margin-top: 16px; padding-left: 24px; }
